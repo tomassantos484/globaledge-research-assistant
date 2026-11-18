@@ -32,7 +32,9 @@ export default function DisclaimersPage() {
       <main className="workspace disclaimers-page">
         <section className="disclaimer-intro">
           <p className="ge-kicker">Project information</p>
-          <h1 className="ge-heading">Disclaimers &amp; research scope</h1>
+          <h1 className="ge-heading" id="disclaimers-title" tabIndex={-1}>
+            Disclaimers &amp; research scope
+          </h1>
           <p>
             What the assistant can answer and where its limits apply.
           </p>

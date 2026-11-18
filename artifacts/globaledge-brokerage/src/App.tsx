@@ -355,6 +355,8 @@ function SourceCard({
       id={`source-${source.id}`}
       data-testid={`card-source-${source.id}`}
       tabIndex={-1}
+      aria-labelledby={`source-title-${source.id}`}
+      aria-describedby={`source-description-${source.id}`}
     >
       <div className="source-topline">
         <span className="source-kind">{sourceKindLabel(source.kind)}</span>
@@ -362,8 +364,8 @@ function SourceCard({
           EVIDENCE {String(index + 1).padStart(2, "0")}
         </span>
       </div>
-      <h3>{title}</h3>
-      <p className="source-id">
+      <h3 id={`source-title-${source.id}`}>{title}</h3>
+      <p className="source-id" id={`source-description-${source.id}`}>
         Source ID <code>{source.id}</code>{" "}
         <span className="source-usage">{source.usage}</span>
       </p>
@@ -635,6 +637,23 @@ function ResearchWorkspace() {
             upstream: "Research request failed",
           }[view.failure]
       : "";
+  // Keep the timer, answer, evidence, and disclosure out of live regions.
+  // A persistent, short status announces transitions, not every result update.
+  const researchAnnouncement = loading
+    ? "Research in progress. Waiting for a research response."
+    : result
+      ? `${
+          result.mode === "fixture"
+            ? "Sample data - interface demonstration only. "
+            : ""
+        }${
+          view.kind === "answered"
+            ? "Response ready."
+            : view.kind === "blocked"
+              ? "Response withheld. This request was blocked by a guardrail."
+              : "Not enough evidence. The records don't support a full answer."
+        } Review Research output and Sources for details.`
+      : "";
 
   return (
     <div className="ge-shell">
@@ -646,7 +665,7 @@ function ResearchWorkspace() {
             <p className="ge-kicker intro-kicker">
               Historical financial research
             </p>
-            <h1 className="ge-heading">
+            <h1 className="ge-heading" id="research-title" tabIndex={-1}>
               Research historical
               <br className="mobile-break" /> financial records.
             </h1>
@@ -677,7 +696,7 @@ function ResearchWorkspace() {
             <textarea
               id="research-question"
               data-testid="input-research-question"
-              aria-describedby="question-help question-counter"
+              aria-describedby={`question-help question-counter${tooLong ? " question-error" : ""}`}
               aria-invalid={tooLong || undefined}
               maxLength={maxQuestionLength + 1}
               disabled={loading}
@@ -700,6 +719,7 @@ function ResearchWorkspace() {
                 >
                   {question.length.toLocaleString()} /{" "}
                   {maxQuestionLength.toLocaleString()}
+                  <span className="sr-only"> characters</span>
                 </span>
                 <button
                   type="button"
@@ -723,7 +743,7 @@ function ResearchWorkspace() {
               </div>
             </div>
             {tooLong && (
-              <p className="validation-message" role="alert">
+              <p id="question-error" className="validation-message" role="alert">
                 Keep your question within {maxQuestionLength.toLocaleString()}{" "}
                 characters.
               </p>
@@ -757,16 +777,16 @@ function ResearchWorkspace() {
           </div>
         </section>
 
+        <p className="sr-only" role="status" aria-atomic="true">
+          {researchAnnouncement}
+        </p>
+
         {view.kind !== "empty" && (
-          <section
-            className="results-section"
-            aria-live="polite"
-            aria-atomic="false"
-          >
+          <section className="results-section" aria-labelledby="results-heading">
             <div className="section-heading-row result-heading-row">
               <div>
                 <p className="ge-kicker">02 / Review</p>
-                <h2 className="ge-heading">Research output</h2>
+                <h2 className="ge-heading" id="results-heading">Research output</h2>
               </div>
               {result && (
                 <div className="result-actions no-print">
@@ -802,7 +822,6 @@ function ResearchWorkspace() {
               <div
                 className="loading-state ge-card"
                 data-testid="state-loading"
-                aria-live="polite"
               >
                 <div className="loading-head">
                   <div>
@@ -1037,6 +1056,7 @@ function ResearchWorkspace() {
                         type="button"
                         className="quality-toggle"
                         aria-expanded={qualityOpen}
+                        aria-controls={qualityOpen ? "quality-details" : undefined}
                         onClick={() => setQualityOpen((open) => !open)}
                         data-testid="button-quality-accordion"
                       >
@@ -1056,6 +1076,7 @@ function ResearchWorkspace() {
                       {qualityOpen && (
                         <div
                           className="quality-content"
+                          id="quality-details"
                           data-testid="panel-quality"
                         >
                           {result.evaluation.status !== "complete" ? (
@@ -1184,6 +1205,18 @@ function Router() {
   const path = location.replace(/\/+$/, "") || "/";
   const isResearchPage = path === "/";
   const isDisclaimersPage = path === "/disclaimers";
+  const previousPath = useRef(path);
+  useEffect(() => {
+    if (previousPath.current === path) return;
+    previousPath.current = path;
+    const heading = document.getElementById(
+      path === "/disclaimers" ? "disclaimers-title" : "research-title",
+    );
+    if (path === "/" || path === "/disclaimers") {
+      heading?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }, [path]);
   return (
     <RoutedErrorBoundary>
       <div hidden={!isResearchPage} aria-hidden={!isResearchPage}>
