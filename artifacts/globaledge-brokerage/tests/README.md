@@ -29,6 +29,13 @@ the development server. Chromium comes from the existing Nix installation or
 - A negative self-check deliberately animates a spinner under reduced motion
   and confirms the motion assertion fails. It changes browser memory only.
 - Print media hides platform navigation while keeping the brief readable.
+- Research completes after navigating away and opens from dashboard activity
+  without submitting a second request.
+- Density and source preferences survive reloads. Demonstration roles show the
+  appropriate navigation and restrict direct research-page access in the UI.
+- Populated dashboard activity shows its status and timestamp at 320px without
+  horizontal scrolling. Desktop panels avoid an empty grid row, and closing
+  mobile navigation returns focus to its opener or the destination heading.
 
 ## Isolation
 
