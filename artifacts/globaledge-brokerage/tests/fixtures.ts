@@ -91,14 +91,20 @@ export const test = base.extend<{ research: ResearchFixture }>({
 
 export { expect };
 
+export async function enterDemo(page: Page, path = "/research") {
+  await page.goto("/sign-in");
+  await page.getByTestId("button-enter-demo").click();
+  await page.goto(path);
+}
+
 export async function submitFixture(page: Page) {
-  await expect(page.getByTestId("status-runtime")).toHaveText("Sample mode");
+  await expect(page.getByTestId("status-runtime")).toHaveText("Demonstration content");
   await page.getByTestId("input-research-question").fill(QUESTION);
   await page.getByTestId("button-submit-question").click();
 }
 
 export async function expectAnswer(page: Page) {
   await expect(page.getByTestId("state-answered")).toBeVisible();
-  await expect(page.getByTestId("state-answered")).toContainText("SAMPLE RESPONSE");
+  await expect(page.getByTestId("notice-fixture-brief")).toContainText("Sample data");
   await expect(page.getByTestId("text-answer")).toContainText("TEST FIXTURE ONLY");
 }

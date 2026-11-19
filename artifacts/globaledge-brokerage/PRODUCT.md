@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Brokers are the primary audience. They ask financial research questions about past events or price movements and need to inspect the records behind an answer before relying on it. The app is a capstone proof of concept for that workflow, not a production brokerage service.
+Brokers are the primary audience, with research leads, analysts, and compliance personnel as additional users. They ask financial research questions about past events or price movements and need to inspect the records behind an answer before relying on it. Demonstration roles illustrate their workflows without claiming verified organizational access.
 
 ## Product Purpose
 
-GlobalEdge Brokerage Research Assistant answers questions using supplied historical financial news, SEC filings, and price records. A successful session lets the broker understand the answer, inspect supporting sources, and recognize when the available evidence is insufficient.
+GlobalEdge Brokerage provides a financial research workspace using supplied historical financial news, SEC filings, and price records. A successful session lets the broker understand the answer, inspect supporting sources, recognize insufficient evidence, and organize research briefs.
 
 ## Positioning
 
@@ -20,23 +20,27 @@ Answers are bounded by the supplied records and link back to returned sources. T
 
 ## Operating Context
 
-- On the research page, users enter their own question or start with a sample prompt that does not submit automatically. Results expose available source details and warnings alongside the answer.
-- The separate Disclaimers page explains what the prototype does, its research scope, and its limitations. The research page stays focused on asking questions and reviewing results.
+- A dashboard provides access to research, recent activity, saved briefs, source records, and the five original suggested queries.
+- On the research page, users enter a question or start with a suggested query that does not submit automatically. Results expose available source details and warnings alongside the answer.
+- Compliance & Governance explains research scope, verification standards, financial disclosures, and limitations. The research workspace stays focused on asking questions and reviewing results.
+- History, saved briefs, source records, and preferences must state whether information exists only for the session or in local demonstration storage. They are not shared organizational repositories.
 
 ## Capabilities and Constraints
 
 - Fixture mode demonstrates sourced, insufficient-evidence, blocked, and error states. Sample output is labeled “Sample data - interface demonstration only.” It is not real research evidence.
 - Live mode means the server is configured to use an external research workflow, not that the datasets are live. The browser calls the app’s own API; workflow configuration and credentials stay on the server. Live failures do not fall back to fixtures.
 - Report evaluation or guardrail results only when explicitly provided. Do not imply successful evaluation or screening from a missing result.
-- Keep the scope to research questions and evidence review. Trading, payments, customer portfolios, and ingestion administration are outside this prototype.
+- Keep the scope to research and evidence review, organization of briefs, and related governance. Trading, payments, customer portfolios, and ingestion administration are outside scope.
+- Without a real authentication service, use clearly labeled sample roles. Do not collect passwords or imply server-side access enforcement.
+- Persist only non-sensitive sample records and display preferences locally. Keep arbitrary questions and live research in memory rather than browser persistence.
 
 ## Brand Commitments
 
-Use the name GlobalEdge Brokerage Research Assistant and preserve the supplied presentation identity. Describe the scope plainly: “Research uses the supplied historical datasets. It is not a live market feed.”
+Use “GlobalEdge Brokerage” with “Market Intelligence & Research,” or the shorter “GlobalEdge Research.” The user supplied a replacement institutional visual direction: restrained navy, graphite, muted blue-gray, Inter, and IBM Plex Mono; it supersedes the previous serif/palette identity. Describe historical scope plainly without presenting illustrative records as actual market research.
 
 ## Evidence on Hand
 
-The app includes labeled demonstration fixtures and sample questions. The [workflow handoff](docs/n8n-integration.md) documents the integration contract; the original workflow export, supplied datasets, and a saved real workflow response are not part of the handoff. Do not claim validation against those materials without verifying them.
+The app includes labeled demonstration fixtures and five supplied questions. A primary n8n export was supplied after the original build; the [workflow handoff](docs/n8n-integration.md) predates that export and describes a different topology. Actual source datasets and a saved successful workflow response have not been verified. Do not claim validation against untested materials.
 
 ## Product Principles
 

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-19T04:28:10Z",
+  "title": "Design System: GlobalEdge Research",
+  "extensions": {
+    "colorMeta": {
+      "navy": { "role": "primary", "displayName": "Institutional Navy", "canonical": "#142b45", "tonalRamp": ["#0e2135", "#142b45", "#1c3756", "#365a78", "#8fb3d3", "#c9d4df"] },
+      "accent-steel": { "role": "secondary", "displayName": "Steel Blue", "canonical": "#365a78", "tonalRamp": ["#365a78", "#8fb3d3", "#c6d4e1", "#e8eef4"] },
+      "canvas": { "role": "neutral", "displayName": "Cool Canvas", "canonical": "#f7f8fa", "tonalRamp": ["#ffffff", "#fafbfc", "#f7f8fa", "#f2f4f7", "#e8edf1", "#d9e0e6", "#c4ced8"] },
+      "ink": { "role": "neutral", "displayName": "Graphite Ink", "canonical": "#1f2933", "tonalRamp": ["#1f2933", "#4f5b67", "#65717d", "#7d8893"] },
+      "positive": { "role": "status", "displayName": "Settled Green", "canonical": "#247a60", "tonalRamp": ["#247a60", "#bcdccf", "#e6f2ed"] },
+      "negative": { "role": "status", "displayName": "Muted Brick", "canonical": "#b64b4b", "tonalRamp": ["#8f3434", "#b64b4b", "#e7c4c4", "#f8eaea"] },
+      "sample-ochre": { "role": "tertiary", "displayName": "Sample Ochre", "canonical": "#7a5a12", "tonalRamp": ["#7a5a12", "#b8892a", "#e3d3a8", "#f7f0de"] }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Page title", "purpose": "One h1 per page; 26px under 768px." },
+      "title": { "displayName": "Panel title", "purpose": "Panel and section headings in navy." },
+      "body": { "displayName": "Body", "purpose": "Interface text and table cells (13.5px in tables)." },
+      "body-reading": { "displayName": "Brief reading", "purpose": "Executive summary text, 76ch measure." },
+      "label": { "displayName": "Label", "purpose": "Buttons and field labels." },
+      "meta": { "displayName": "Mono metadata", "purpose": "References, timestamps, tickers, counts; 12px floor." }
+    },
+    "shadows": [
+      { "name": "focus-halo", "value": "0 0 0 3px rgba(54, 90, 120, 0.18)", "purpose": "Focused inputs." },
+      { "name": "selected-source", "value": "0 0 0 3px rgba(54, 90, 120, 0.15)", "purpose": "Source card focused from a citation." },
+      { "name": "selection-rule", "value": "inset 3px 0 0 #142b45", "purpose": "Selected role options and template rows (accent variant uses #365a78)." }
+    ],
+    "motion": [
+      { "name": "state-color", "value": "150ms ease", "purpose": "Background, border and colour changes on controls." },
+      { "name": "source-highlight", "value": "200ms ease", "purpose": "Source card selection." },
+      { "name": "skeleton-shimmer", "value": "1.4s ease-in-out infinite", "purpose": "Loading skeleton; disabled under reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "single-column", "value": "767px" },
+      { "name": "drawer", "value": "900px" },
+      { "name": "rails-collapse", "value": "1180px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action per view: Run Research, New Research.",
+      "html": "<button class=\"ds-btn-primary\">Run Research <svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 4px; background: var(--ge-navy, #142b45); color: #fff; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; transition: background-color .15s ease; } .ds-btn-primary:hover { background: var(--ge-accent, #365a78); } .ds-btn-primary:focus-visible { outline: 2px solid var(--ge-accent, #365a78); outline-offset: 2px; } .ds-btn-primary:disabled { background: var(--ge-surface-2, #f2f4f7); border-color: var(--ge-line, #d9e0e6); color: var(--ge-ink-3, #65717d); cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outlined supporting actions: Copy Brief, Print, Save Brief.",
+      "html": "<button class=\"ds-btn-secondary\" aria-pressed=\"false\">Save Brief</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border: 1px solid var(--ge-line-2, #c4ced8); border-radius: 4px; background: var(--ge-surface, #fff); color: var(--ge-navy, #142b45); font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; } .ds-btn-secondary:hover, .ds-btn-secondary[aria-pressed=\"true\"] { background: var(--ge-accent-wash, #e8eef4); border-color: var(--ge-accent, #365a78); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--ge-accent, #365a78); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Fields and search; invalid state uses the negative border.",
+      "html": "<label class=\"ds-field\"><span>Company or ticker</span><input class=\"ds-input\" placeholder=\"e.g. AAPL\"></label>",
+      "css": ".ds-field { display: grid; gap: 6px; font: 500 12px Inter, system-ui, sans-serif; color: var(--ge-ink-2, #4f5b67); } .ds-input { min-height: 36px; padding: 7px 10px; border: 1px solid var(--ge-line-2, #c4ced8); border-radius: 4px; background: var(--ge-surface, #fff); color: var(--ge-ink, #1f2933); font: 400 14px Inter, system-ui, sans-serif; } .ds-input::placeholder { color: #7d8893; } .ds-input:hover { border-color: #a8b5c2; } .ds-input:focus-visible { outline: none; border-color: var(--ge-accent, #365a78); box-shadow: 0 0 0 3px rgba(54, 90, 120, 0.18); } .ds-input[aria-invalid=\"true\"] { border-color: var(--ge-negative, #b64b4b); }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Primary container with a bordered header row.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-panel-head\"><h2>Research Details</h2></div><div class=\"ds-panel-body\">Retrieved sources <span class=\"ds-num\">4</span></div></section>",
+      "css": ".ds-panel { background: var(--ge-surface, #fff); border: 1px solid var(--ge-line, #d9e0e6); border-radius: 4px; font: 400 14px Inter, system-ui, sans-serif; color: var(--ge-ink, #1f2933); } .ds-panel-head { display: flex; align-items: center; min-height: 48px; padding: 10px 20px; border-bottom: 1px solid var(--ge-line, #d9e0e6); } .ds-panel-head h2 { margin: 0; font-size: 16px; font-weight: 650; color: var(--ge-navy, #142b45); } .ds-panel-body { padding: 20px; } .ds-num { font-variant-numeric: tabular-nums; font-weight: 500; }"
+    },
+    {
+      "name": "Status and Sample Tags",
+      "kind": "chip",
+      "refersTo": "tag-sample",
+      "description": "Status always paired with text; ochre marks illustrative content.",
+      "html": "<span class=\"ds-tag ds-tag-positive\">Completed</span> <span class=\"ds-tag ds-tag-negative\">Not completed</span> <span class=\"ds-tag ds-tag-sample\">Sample response</span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 0 7px; border: 1px solid var(--ge-line, #d9e0e6); border-radius: 3px; font: 500 12px Inter, system-ui, sans-serif; } .ds-tag-positive { background: var(--ge-positive-wash, #e6f2ed); color: var(--ge-positive, #247a60); border-color: #bcdccf; } .ds-tag-negative { background: var(--ge-negative-wash, #f8eaea); color: var(--ge-negative, #b64b4b); border-color: #e7c4c4; } .ds-tag-sample { background: var(--ge-sample-wash, #f7f0de); color: var(--ge-sample, #7a5a12); border-color: var(--ge-sample-line, #e3d3a8); }"
+    },
+    {
+      "name": "Citation Chip",
+      "kind": "custom",
+      "refersTo": "ticker",
+      "description": "Inline citation that focuses its source record.",
+      "html": "<p class=\"ds-reading\">Coverage turned cautious after the filing <button class=\"ds-cite\">N2</button>.</p>",
+      "css": ".ds-reading { font: 400 15px/1.7 Inter, system-ui, sans-serif; color: var(--ge-ink, #1f2933); } .ds-cite { margin: 0 1px; padding: 0 5px; border: 1px solid #c6d4e1; border-radius: 3px; background: var(--ge-accent-wash, #e8eef4); color: var(--ge-navy, #142b45); font: 500 12px/1.6 'IBM Plex Mono', ui-monospace, monospace; cursor: pointer; } .ds-cite:hover { background: var(--ge-navy, #142b45); border-color: var(--ge-navy, #142b45); color: #fff; } .ds-cite:focus-visible { outline: 2px solid var(--ge-accent, #365a78); outline-offset: 2px; }"
+    },
+    {
+      "name": "Source Card",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Evidence record; missing metadata is labelled unavailable.",
+      "html": "<article class=\"ds-source\" tabindex=\"0\"><div class=\"ds-source-top\"><span class=\"ds-kind\">SEC filing</span><code>E01 · F1 · cited</code></div><h4>Annual report excerpt</h4><dl><div><dt>Page</dt><dd>42</dd></div><div><dt>Date</dt><dd class=\"ds-na\">Unavailable</dd></div></dl></article>",
+      "css": ".ds-source { padding: 14px 16px; border: 1px solid var(--ge-line, #d9e0e6); border-left: 3px solid var(--ge-line-2, #c4ced8); border-radius: 4px; background: var(--ge-surface, #fff); font: 400 13px Inter, system-ui, sans-serif; transition: border-color .2s ease; } .ds-source:focus-visible { outline: none; border-color: var(--ge-accent, #365a78); border-left-color: var(--ge-navy, #142b45); box-shadow: 0 0 0 3px rgba(54, 90, 120, 0.15); } .ds-source-top { display: flex; justify-content: space-between; } .ds-kind { font-size: 12px; font-weight: 600; color: var(--ge-accent, #365a78); } .ds-source code { font: 400 12px 'IBM Plex Mono', monospace; color: var(--ge-ink-3, #65717d); } .ds-source h4 { margin: 6px 0; font-size: 15px; font-weight: 600; } .ds-source dl { display: flex; gap: 16px; margin: 0; } .ds-source dt { font-size: 12px; color: var(--ge-ink-3, #65717d); } .ds-source dd { margin: 2px 0 0; } .ds-na { font-style: italic; color: var(--ge-ink-3, #65717d); }"
+    },
+    {
+      "name": "Sidebar Navigation Link",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Navy rail item with left-rule active state.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-nav is-active\" href=\"#\" aria-current=\"page\">Research Workspace</a><a class=\"ds-nav\" href=\"#\">Saved Briefs</a></nav>",
+      "css": ".ds-rail { display: grid; gap: 2px; width: 248px; padding: 12px; background: var(--ge-navy, #142b45); } .ds-nav { position: relative; display: flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 4px; color: var(--ge-navy-ink, #c9d4df); font: 500 13.5px Inter, system-ui, sans-serif; text-decoration: none; transition: background-color .15s ease; } .ds-nav:hover { background: rgba(255,255,255,.06); color: #fff; } .ds-nav.is-active { background: rgba(255,255,255,.1); color: #fff; } .ds-nav.is-active::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; background: #8fb3d3; } .ds-nav:focus-visible { outline: 2px solid #8fb3d3; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Flat institutional workstation",
+    "overview": "Navy rail, white panels on a cool grey canvas, hairline borders, aligned tables and monospaced identifiers. No decorative imagery, gradients or heading eyebrows. Sample ochre is the single marker separating illustrative content from real evidence.",
+    "keyCharacteristics": ["Navy structure with a steel-blue interaction accent", "Inter interface text, IBM Plex Mono metadata, 12px floor", "4px corners, 1px borders, no elevation shadows", "Comfortable and compact density"],
+    "rules": [
+      { "name": "Status Is Text First", "body": "Positive and negative colours always accompany a written status.", "section": "colors" },
+      { "name": "Sample Is Ochre", "body": "Illustrative records and demonstration access always use the sample ochre treatment.", "section": "colors" },
+      { "name": "Flat by Default", "body": "Depth comes from tonal layers and borders; shadows are reserved for focus halos.", "section": "elevation" }
+    ],
+    "dos": ["Do label missing metadata as unavailable.", "Do use tabular figures for numbers.", "Do keep identifiers in Plex Mono."],
+    "donts": ["Don't add eyebrow kickers, gradients or glows.", "Don't show fabricated market data or quality scores.", "Don't round beyond 4px."]
+  }
+}

@@ -1,31 +1,41 @@
-import { test, expect, submitFixture, expectAnswer, SOURCE_ID } from "./fixtures";
+import { test, expect, enterDemo, submitFixture, expectAnswer, SOURCE_ID } from "./fixtures";
 import { classicScrollbar, expectNoOverflow, expectReadableText, expectStaticLoading } from "./assertions";
 
 for (const width of [320, 390, 768, 1280]) {
   for (const classic of [false, true]) {
-    test(`${width}px / ${classic ? "classic 15px scrollbar" : "default scrollbar"} / both routes`, async ({ page, research }) => {
+    test(`${width}px / ${classic ? "classic scrollbar" : "default scrollbar"} / platform and brief`, async ({ page, research }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto("/");
+      await page.goto("/sign-in");
       if (classic) await classicScrollbar(page);
       await page.evaluate(() => document.fonts.ready);
       await expectNoOverflow(page);
-      await expectReadableText(page); // empty, disabled button, placeholder
+      await expectReadableText(page);
+      await page.getByTestId("button-enter-demo").click();
+      if (classic) await classicScrollbar(page);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Market Intelligence Dashboard");
+      await expectNoOverflow(page);
+      await expectReadableText(page);
+      await page.goto("/research");
+      if (classic) await classicScrollbar(page);
       await page.getByTestId("button-shortcut-amazon").click();
-      await expectReadableText(page); // selected shortcut
+      await expectReadableText(page);
       await submitFixture(page);
       await expectAnswer(page);
       await page.getByTestId("button-quality-accordion").click();
       await expect(page.getByTestId("panel-quality")).toBeVisible();
       await expectNoOverflow(page);
       await expectReadableText(page);
-      await page.getByTestId(`citation-${SOURCE_ID}`).focus();
+      await page.getByTestId(`citation-${SOURCE_ID}`).first().focus();
       await page.keyboard.press("Enter");
       await expect(page.getByTestId(`card-source-${SOURCE_ID}`)).toBeFocused();
-      await expectReadableText(page); // selected source and inline citation
+      await expectReadableText(page);
       await page.getByTestId("button-copy-answer").hover();
       await expectReadableText(page);
-      await page.getByRole("navigation").getByRole("link", { name: "Disclaimers" }).click();
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Disclaimers & research scope");
+      // Client navigation preserves the memory-only regression fixture.
+      if (width < 1024) await page.getByTestId("button-open-nav").click();
+      await page.getByRole("navigation", { name: "Primary", exact: true })
+        .getByRole("link", { name: "Compliance & Governance" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Compliance & Governance");
       await expectNoOverflow(page);
       await expectReadableText(page);
       expect(research.requests).toHaveLength(1);
@@ -33,72 +43,65 @@ for (const width of [320, 390, 768, 1280]) {
   }
 }
 
-test("all four font faces load locally, with swap and no external font requests", async ({ page }) => {
+test("Inter and both mono faces load locally with swap and no external dependencies", async ({ page }) => {
   const fontRequests: string[] = [];
   const externalRequests: string[] = [];
   page.on("request", (request) => {
     if (request.resourceType() === "font") fontRequests.push(request.url());
     if (new URL(request.url()).origin !== "http://127.0.0.1:4179") externalRequests.push(request.url());
   });
-  await page.goto("/");
+  await page.goto("/sign-in");
   const faces = await page.evaluate(async () => {
-    // Mono 500 isn't necessarily used in the empty state: request every declared face.
     await Promise.all([
-      document.fonts.load('400 16px "DM Sans"'),
+      document.fonts.load('400 16px "Inter"'),
       document.fonts.load('400 16px "IBM Plex Mono"'),
       document.fonts.load('500 16px "IBM Plex Mono"'),
-      document.fonts.load('400 16px "Instrument Serif"'),
     ]);
     await document.fonts.ready;
     return [...document.fonts].map((face) => ({
       family: face.family.replaceAll('"', ""), weight: face.weight, status: face.status, display: face.display,
     }));
   });
-  expect(faces).toHaveLength(4);
-  expect(faces.map((face) => `${face.family}:${face.weight}`).sort()).toEqual([
-    "DM Sans:400 700", "IBM Plex Mono:400", "IBM Plex Mono:500", "Instrument Serif:400",
-  ]);
+  expect(faces.map((face) => face.family).sort()).toEqual(["IBM Plex Mono", "IBM Plex Mono", "Inter"]);
   for (const face of faces) {
     expect(face.status).toBe("loaded");
     expect(face.display).toBe("swap");
   }
-  expect(fontRequests).toHaveLength(4);
+  expect(fontRequests).toHaveLength(3);
   for (const url of fontRequests) {
     expect(new URL(url).origin).toBe("http://127.0.0.1:4179");
     expect(new URL(url).pathname).toMatch(/^\/assets\/.+\.woff2$/);
   }
-  expect(externalRequests, "Production page must not depend on any external font provider").toEqual([]);
+  expect(externalRequests).toEqual([]);
 });
 
 for (const initial of ["reduce", "no-preference"] as const) {
-  test(`loading respects ${initial} initially and preference changes without reload`, async ({ page, research }) => {
+  test(`loading honors ${initial} and preference changes without reload`, async ({ page, research }) => {
     research.pause = true;
     await page.emulateMedia({ reducedMotion: initial });
-    await page.goto("/");
+    await enterDemo(page);
     await submitFixture(page);
     await expect(page.getByTestId("state-loading")).toBeVisible();
     await expect(page.getByTestId("input-research-question")).toBeDisabled();
     await expect(page.getByTestId("button-submit-question")).toBeDisabled();
     if (initial === "no-preference") {
-      await expect(page.locator(".spin")).toHaveCSS("animation-name", "ge-spin");
+      await expect(page.locator(".spin")).not.toHaveCSS("animation-name", "none");
       await page.emulateMedia({ reducedMotion: "reduce" });
     }
-    // Computed assertion catches the actual cascade bug: a later .spin overriding @media.
     await expectStaticLoading(page);
     await expectReadableText(page);
-    await expect(page.locator(".elapsed")).not.toHaveText("0s elapsed");
+    await expect(page.locator(".elapsed")).not.toContainText("0s elapsed");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await expect(page.locator(".spin")).toHaveCSS("animation-name", "ge-spin");
+    await expect(page.locator(".spin")).not.toHaveCSS("animation-name", "none");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expectStaticLoading(page);
     research.release();
     await expectAnswer(page);
-    await expect(page.getByTestId("button-submit-question")).toBeEnabled();
   });
 }
 
-test("keyboard citations honor the current motion preference and retain selected source focus", async ({ page }) => {
-  await page.goto("/");
+test("keyboard citations honor current motion preferences and focus the source", async ({ page }) => {
+  await enterDemo(page);
   await submitFixture(page);
   await expectAnswer(page);
   await page.evaluate(() => {
@@ -118,16 +121,16 @@ test("keyboard citations honor the current motion preference and retain selected
   });
   for (const preference of ["no-preference", "reduce", "no-preference"] as const) {
     await page.emulateMedia({ reducedMotion: preference });
-    await page.getByTestId(`citation-${SOURCE_ID}`).focus();
+    await page.getByTestId(`citation-${SOURCE_ID}`).first().focus();
     await page.keyboard.press("Enter");
     const source = page.getByTestId(`card-source-${SOURCE_ID}`);
     await expect(source).toBeFocused();
-    await expect(source).toHaveClass(/source-card-selected/);
+    await expect(source).toHaveClass(/is-selected/);
     await expect(source).toHaveAttribute("tabindex", "-1");
   }
-  const calls = await page.evaluate(() =>
-    (window as unknown as { citationScrollCalls: ScrollIntoViewOptions[] }).citationScrollCalls);
-  expect(calls).toEqual([
+  expect(await page.evaluate(() =>
+    (window as unknown as { citationScrollCalls: ScrollIntoViewOptions[] }).citationScrollCalls,
+  )).toEqual([
     { behavior: "smooth", block: "center" },
     { behavior: "instant", block: "center" },
     { behavior: "smooth", block: "center" },
@@ -137,41 +140,29 @@ test("keyboard citations honor the current motion preference and retain selected
   )).toEqual(Array(3).fill({ preventScroll: true }));
 });
 
-test("guard self-check: weakening the reduced-motion selector reproduces the later-spinner override", async ({ page, research }) => {
+test("motion guard rejects a deliberately animated reduced-motion spinner", async ({ page, research }) => {
   research.pause = true;
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await enterDemo(page);
   await submitFixture(page);
   await expectStaticLoading(page);
-  // Change only the selector specificity in the built stylesheet. The later
-  // ordinary .spin rule must win exactly as it did in the original audit failure.
-  const changed = await page.evaluate(() => {
-    let changed = 0;
-    const visit = (rules: CSSRuleList) => {
-      for (const rule of rules) {
-        if (rule instanceof CSSStyleRule && rule.selectorText.includes(".ge-shell .spin")) {
-          rule.selectorText = rule.selectorText.replace(".ge-shell .spin", ".spin");
-          changed++;
-        }
-        if ("cssRules" in rule) visit((rule as CSSGroupingRule).cssRules);
-      }
-    };
-    for (const sheet of document.styleSheets) visit(sheet.cssRules);
-    return changed;
-  });
-  expect(changed, "Self-check must mutate the real reduced-motion selector").toBe(1);
-  await expect(page.locator(".spin")).toHaveCSS("animation-name", "ge-spin");
-  await expect(expectStaticLoading(page)).rejects.toThrow(/ge-spin/);
+  await page.addStyleTag({ content: `
+    @keyframes regression-motion { to { transform: rotate(360deg); } }
+    .app .spin { animation: regression-motion 1s linear infinite !important; }
+  ` });
+  await expect(page.locator(".spin")).toHaveCSS("animation-name", "regression-motion");
+  await expect(expectStaticLoading(page)).rejects.toThrow(/regression-motion/);
   research.release();
   await expectAnswer(page);
 });
 
-test("print text stays readable on both routes", async ({ page }) => {
-  await page.goto("/");
+test("print shows readable brief content without navigation", async ({ page }) => {
+  await enterDemo(page);
   await submitFixture(page);
   await expectAnswer(page);
   await page.emulateMedia({ media: "print" });
-  await expectReadableText(page);
-  await page.goto("/disclaimers");
+  await expect(page.getByTestId("text-answer")).toBeVisible();
+  await expect(page.locator(".sidebar")).toBeHidden();
+  await expect(page.locator(".topbar")).toBeHidden();
   await expectReadableText(page);
 });

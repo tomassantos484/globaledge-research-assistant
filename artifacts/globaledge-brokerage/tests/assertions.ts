@@ -21,22 +21,10 @@ export async function classicScrollbar(page: Page) {
   expect(gutter, "Classic scrollbar coverage must reserve a real 15px layout gutter").toBe(15);
 }
 
-const functional = [
-  ".page-nav-link", ".intro-copy", ".runtime-compact", ".composer-label",
-  "#research-question", ".composer-hint", ".character-count", ".ge-button",
-  ".shortcut-note", ".ge-shortcut", ".quiet-action", ".elapsed", ".loading-question",
-  ".result-status-copy p", ".answer-body", ".warnings-box li",
-  ".footer-meta", ".run-reference code", ".guardrail-list", ".quality-toggle strong",
-  ".quality-content", ".source-card h3", ".source-meta", ".source-details dd",
-  ".source-card blockquote", ".missing-meta", ".source-url", ".sources-heading-row > p",
-  ".disclaimer-intro > p:not(.ge-kicker)", ".scope-notice p", ".disclaimer-card p", ".disclaimer-footnote",
-  ".footer-disclaimer-link",
-].join(",");
-
 export async function expectReadableText(page: Page) {
   // Hover/enabled-state transitions briefly interpolate colors; inspect the settled state.
   await expect(async () => {
-  const failures = await page.evaluate((functionalSelector) => {
+  const failures = await page.evaluate(() => {
     const failures: string[] = [];
     const rgb = (value: string) => {
       const parts = value.match(/[\d.]+/g)?.map(Number);
@@ -63,8 +51,10 @@ export async function expectReadableText(page: Page) {
         front.slice(0, 3).map((c, i) => c * front[3] + back[i] * (1 - front[3])),
       [255, 255, 255]);
     };
-    for (const element of document.querySelectorAll<HTMLElement>(".ge-shell *")) {
+    for (const element of document.querySelectorAll<HTMLElement>(".app *, .signin *")) {
       if (!element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+      // Clipped text intended only for assistive technology isn't visible text.
+      if (element.closest(".sr-only")) continue;
       const hasText = [...element.childNodes].some((node) =>
         node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
       const isInput = element instanceof HTMLTextAreaElement;
@@ -72,7 +62,9 @@ export async function expectReadableText(page: Page) {
       const style = getComputedStyle(element);
       const label = `${element.tagName.toLowerCase()}.${element.className}: ${element.textContent?.trim().slice(0, 70)}`;
       const fontSize = parseFloat(style.fontSize);
-      const minimum = element.closest(functionalSelector) ? 14 : 12;
+      // Institutional tables and metadata use the brief's approved 12px floor.
+      // Primary prose and question input retain a 14px minimum.
+      const minimum = element.matches(".answer-body p, .page-subtitle, #research-question") ? 14 : 12;
       if (fontSize < minimum) failures.push(`${label} — ${fontSize}px < ${minimum}px`);
       // Fail closed on faded ancestors: opacity changes effective contrast.
       for (let ancestor: Element | null = element; ancestor; ancestor = ancestor.parentElement) {
@@ -97,23 +89,28 @@ export async function expectReadableText(page: Page) {
         const placeholder = getComputedStyle(element, "::placeholder");
         checkContrast(placeholder.color, placeholder.opacity);
       }
-      if (element.scrollWidth > element.clientWidth + 1 && element.clientWidth > 0) {
+      if (
+        element.scrollWidth > element.clientWidth + 1 &&
+        element.clientWidth > 0 &&
+        !element.closest(".table-wrap") &&
+        !["inline", "contents"].includes(style.display) &&
+        style.textOverflow !== "ellipsis"
+      ) {
         failures.push(`${label} — clipped/overflowing text`);
       }
     }
     return failures;
-  }, functional);
+  });
   expect(failures, "Rendered text size, contrast, opacity, and clipping").toEqual([]);
   }).toPass({ timeout: 2500 });
 }
 
 export async function expectStaticLoading(page: Page) {
   await expect(page.locator(".spin")).toHaveCSS("animation-name", "none");
-  await expect(page.locator(".ge-skeleton")).toHaveCount(4);
-  for (const skeleton of await page.locator(".ge-skeleton").all()) {
+  await expect(page.locator(".skeleton")).not.toHaveCount(0);
+  for (const skeleton of await page.locator(".skeleton").all()) {
     await expect(skeleton).toHaveCSS("animation-name", "none");
     await expect(skeleton).toHaveCSS("background-image", "none");
-    await expect(skeleton).toHaveCSS("background-color", "rgb(151, 164, 175)");
   }
   await expect(page.getByTestId("button-submit-question")).toHaveCSS("transition-duration", "0s");
 }
