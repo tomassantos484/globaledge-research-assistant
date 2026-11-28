@@ -1,3 +1,18 @@
+// The explicit offline path exits before reading or executing the legacy test.
+// Node 24 loads this dependency-free TypeScript module without an extra package.
+if (process.argv.length > 2) {
+  const args = process.argv.slice(2);
+  if (args.length === 2 && new Set(args).size === 2 &&
+      args.includes("--offline") && args.includes("--pilot")) {
+    const { validatePilotConfiguration } = await import("../src/lib/research-config.ts");
+    const result = validatePilotConfiguration(process.env);
+    await new Promise((resolve) => process.stdout.write(`${JSON.stringify(result, null, 2)}\n`, resolve));
+    process.exit(result.configurationValid ? 0 : 1);
+  }
+  process.stderr.write("Use --offline --pilot for validation without network access. No arguments runs the separate legacy connection-test webhook. No other flags are accepted.\n");
+  process.exit(2);
+}
+
 const connectionUrl = process.env.N8N_CONNECTION_TEST_URL?.trim();
 const authHeaderName =
   process.env.N8N_AUTH_HEADER_NAME?.trim() || "X-GlobalEdge-Key";

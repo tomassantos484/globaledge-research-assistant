@@ -14,3 +14,17 @@ mtime_ms = 1795837140319
 storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:a6af1aa6-4037-4d8b-9d97-4cfedf792ef0/565200df-191f-45ad-920a-bf3fee442530/ee545bc1-01ea-4fa4-9d2c-62e76cf695eb"
 storage_version_token = "1795837144753281"
 content_type = "text/html"
+
+[[outputs]]
+id = "COOmk4dbSkE6yayGa3o1O"
+uri = "file://generated-artifacts/restricted-pilot-guide.html"
+type = "html"
+title = "Restricted pilot launch guide"
+description = "Launch steps, access checks, production settings, rollback, and the verified preparation results. Publication and the first paid research request remain pending."
+logical_id = "09afc432-6192-49d3-b37f-135f5895f022"
+content_hash = "sha256:749167a2637f7541294325c8ee862886a593231afe65fb7cd0189da39b2e99d4"
+size = 25586
+mtime_ms = 1795893112493
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:a6af1aa6-4037-4d8b-9d97-4cfedf792ef0/09afc432-6192-49d3-b37f-135f5895f022/db4bd58e-9a62-421c-9a6d-89f7848f6c09"
+storage_version_token = "1795893131434384"
+content_type = "text/html"

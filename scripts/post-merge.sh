@@ -1,4 +1,6 @@
 #!/bin/bash
-set -e
+set -euo pipefail
+cd "$(dirname "$0")/.."
 pnpm install --frozen-lockfile
-pnpm --filter db push
+# The research integration uses n8n storage, not application database tables.
+# Schema changes require a separate, explicitly approved migration.

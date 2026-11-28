@@ -21,6 +21,7 @@ export const HealthCheckResponse = zod.object({
  * Reports non-secret mode and configuration flags without claiming external reachability.
  * @summary Get research runtime status
  */
+export const getResearchRuntimeStatusResponseQuestionMaxLengthMin = 1;
 export const getResearchRuntimeStatusResponseQuestionMaxLengthMax = 2000;
 
 
@@ -30,7 +31,7 @@ export const GetResearchRuntimeStatusResponse = zod.object({
   "researchWebhookConfigured": zod.boolean(),
   "connectionTestConfigured": zod.boolean(),
   "researchReachability": zod.enum(['not_configured', 'configured_not_verified']),
-  "questionMaxLength": zod.number().int().min(1).max(getResearchRuntimeStatusResponseQuestionMaxLengthMax)
+  "questionMaxLength": zod.int().min(getResearchRuntimeStatusResponseQuestionMaxLengthMin).max(getResearchRuntimeStatusResponseQuestionMaxLengthMax)
 })
 
 
@@ -38,6 +39,7 @@ export const GetResearchRuntimeStatusResponse = zod.object({
  * Submits a single question to the configured research transport and returns a normalized result.
  * @summary Ask a research question
  */
+export const askGlobalEdgeBodyQuestionMin = 1;
 export const askGlobalEdgeBodyQuestionMax = 2000;
 
 export const askGlobalEdgeBodyRequestIdMin = 8;
@@ -48,10 +50,11 @@ export const askGlobalEdgeBodyRequestIdRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0
 
 
 export const AskGlobalEdgeBody = zod.object({
-  "question": zod.string().min(1).max(askGlobalEdgeBodyQuestionMax),
+  "question": zod.string().min(askGlobalEdgeBodyQuestionMin).max(askGlobalEdgeBodyQuestionMax),
   "requestId": zod.string().min(askGlobalEdgeBodyRequestIdMin).max(askGlobalEdgeBodyRequestIdMax).regex(askGlobalEdgeBodyRequestIdRegExp)
 })
 
+export const askGlobalEdgeResponseSourcesItemIdMin = 1;
 export const askGlobalEdgeResponseSourcesItemIdMax = 80;
 
 export const askGlobalEdgeResponseBackendElapsedMsMin = 0;
@@ -67,7 +70,7 @@ export const AskGlobalEdgeResponse = zod.object({
   "status": zod.enum(['completed', 'insufficient_evidence', 'blocked', 'error']),
   "answer": zod.string().nullable(),
   "sources": zod.array(zod.object({
-  "id": zod.string().min(1).max(askGlobalEdgeResponseSourcesItemIdMax),
+  "id": zod.string().min(askGlobalEdgeResponseSourcesItemIdMin).max(askGlobalEdgeResponseSourcesItemIdMax),
   "kind": zod.enum(['filing', 'news', 'price']),
   "title": zod.string().nullable(),
   "documentName": zod.string().nullable(),
@@ -75,7 +78,7 @@ export const AskGlobalEdgeResponse = zod.object({
   "url": zod.string().nullable(),
   "date": zod.string().nullable(),
   "dateMeaning": zod.string().nullable(),
-  "page": zod.number().int().nullable(),
+  "page": zod.int().nullable(),
   "recordId": zod.string().nullable(),
   "excerpt": zod.string().nullable(),
   "usage": zod.enum(['cited', 'retrieved', 'unknown']),
@@ -84,7 +87,7 @@ export const AskGlobalEdgeResponse = zod.object({
   "section": zod.string().nullish(),
   "fiscalQuarter": zod.string().nullish(),
   "close": zod.number().nullish(),
-  "retrievalCount": zod.number().int().nullish()
+  "retrievalCount": zod.int().nullish()
 })),
   "warnings": zod.array(zod.string()),
   "referencePeriod": zod.string().nullable(),
@@ -132,12 +135,12 @@ export const AskGlobalEdgeResponse = zod.object({
   "reason": zod.string().nullable()
 })),
   "warnings": zod.array(zod.string()),
-  "relevantChunks": zod.number().int().nullable(),
-  "totalUniqueChunks": zod.number().int().nullable(),
-  "relevantRetrievalHits": zod.number().int().nullable(),
-  "totalRetrievalHits": zod.number().int().nullable(),
+  "relevantChunks": zod.int().nullable(),
+  "totalUniqueChunks": zod.int().nullable(),
+  "relevantRetrievalHits": zod.int().nullable(),
+  "totalRetrievalHits": zod.int().nullable(),
   "rawHitRelevanceRate": zod.number().nullable(),
-  "unsupportedClaimCount": zod.number().int().nullable(),
+  "unsupportedClaimCount": zod.int().nullable(),
   "storageRowId": zod.string().nullable()
 }).optional()
 }),
@@ -146,7 +149,7 @@ export const AskGlobalEdgeResponse = zod.object({
   "output": zod.enum(['passed', 'blocked', 'not_reported']),
   "safeMessage": zod.string().nullable()
 }),
-  "backendElapsedMs": zod.number().int().min(askGlobalEdgeResponseBackendElapsedMsMin).nullable(),
+  "backendElapsedMs": zod.int().min(askGlobalEdgeResponseBackendElapsedMsMin).nullable(),
   "evaluationStorageStatus": zod.enum(['saved', 'failed', 'not_implemented', 'unknown']),
   "error": zod.union([zod.object({
   "code": zod.string(),

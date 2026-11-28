@@ -5,43 +5,15 @@ import {
   type ResearchSource,
 } from "@workspace/api-zod";
 import { ChatResponseError, normalizeChatResponse } from "./chat-response";
+import {
+  getDataMode, getQuestionMaxLength, getTransport, getResearchConfig, ResearchServiceError,
+} from "./research-config";
+export { getDataMode, getQuestionMaxLength, ResearchServiceError } from "./research-config";
 
 export const SAMPLE_DATA_LABEL = "Sample data - interface demonstration only.";
 
-const QUESTION_MAX_LENGTH = 2_000;
-const DEFAULT_TIMEOUT_MS = 60_000;
-const MAX_TIMEOUT_MS = 60_000;
-const AUTH_HEADER_NAME_PATTERN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 const JSON_CONTENT_TYPE_PATTERN =
   /^application\/(?:[a-z0-9.+-]+\+)?json(?:\s*;|$)/i;
-
-export class ResearchServiceError extends Error {
-  constructor(
-    readonly code: string,
-    readonly httpStatus: number,
-    message: string,
-  ) {
-    super(message);
-    this.name = "ResearchServiceError";
-  }
-}
-
-export function getDataMode(): "fixture" | "live" {
-  const mode = process.env.APP_DATA_MODE?.trim() || "fixture";
-  if (mode !== "fixture" && mode !== "live") {
-    throw new Error("APP_DATA_MODE must be either fixture or live.");
-  }
-  return mode;
-}
-
-export function getQuestionMaxLength(): number {
-  const raw = process.env.QUESTION_MAX_LENGTH?.trim() || "2000";
-  const value = Number(raw);
-  if (!Number.isInteger(value) || value < 1 || value > QUESTION_MAX_LENGTH) {
-    throw new Error("QUESTION_MAX_LENGTH must be an integer from 1 to 2000.");
-  }
-  return value;
-}
 
 export function getResearchRuntimeStatus() {
   const hasAuth = Boolean(process.env.N8N_AUTH_HEADER_VALUE?.trim());
@@ -194,97 +166,6 @@ async function askLiveResearch(
     }
   }
   return normalizeN8nResearchResponse(payload, request, Date.now() - startedAt);
-}
-
-function getTransport(): "echo" | "chat" {
-  const value = process.env.N8N_TRANSPORT?.trim() || "echo";
-  if (value !== "echo" && value !== "chat") {
-    throw new ResearchServiceError("INVALID_CONFIGURATION", 503, "N8N_TRANSPORT must be echo or chat.");
-  }
-  return value;
-}
-
-function getResearchConfig() {
-  const transport = getTransport();
-  const username = process.env.N8N_FINAL_CHAT_USERNAME;
-  const password = process.env.N8N_FINAL_CHAT_PASSWORD;
-  if (transport === "chat" && (!username || !password || username.includes(":"))) {
-    throw new ResearchServiceError("MISSING_CONFIGURATION", 503, "The final chat requires a Basic Auth username without colons and a password.");
-  }
-  const urlValue = (transport === "chat" ? process.env.N8N_FINAL_CHAT_URL : process.env.N8N_WEBHOOK_URL)?.trim();
-  const authHeaderName = transport === "chat" ? "Authorization" :
-    process.env.N8N_AUTH_HEADER_NAME?.trim() || "X-GlobalEdge-Key";
-  const authHeaderValue = transport === "chat"
-    ? `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`
-    : process.env.N8N_AUTH_HEADER_VALUE;
-
-  if (!urlValue || !authHeaderValue?.trim()) {
-    throw new ResearchServiceError(
-      "MISSING_CONFIGURATION",
-      503,
-      "Live research is not configured. Add the research webhook URL and server-side authentication value.",
-    );
-  }
-  if (!AUTH_HEADER_NAME_PATTERN.test(authHeaderName)) {
-    throw new ResearchServiceError(
-      "INVALID_CONFIGURATION",
-      503,
-      "The configured authentication header name is invalid.",
-    );
-  }
-  if (/[\r\n]/.test(authHeaderValue)) {
-    throw new ResearchServiceError(
-      "INVALID_CONFIGURATION",
-      503,
-      "The configured authentication header value is invalid.",
-    );
-  }
-
-  let url: URL;
-  try {
-    url = new URL(urlValue);
-  } catch {
-    throw new ResearchServiceError(
-      "INVALID_CONFIGURATION",
-      503,
-      "The configured research webhook URL is invalid.",
-    );
-  }
-  const isLocalHttp =
-    url.protocol === "http:" &&
-    ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-  if (
-    (url.protocol !== "https:" && !(isLocalHttp && transport === "echo")) ||
-    url.username ||
-    url.password
-  ) {
-    throw new ResearchServiceError(
-      "INVALID_CONFIGURATION",
-      503,
-      "The research webhook must use HTTPS and must not include URL credentials.",
-    );
-  }
-
-  const timeoutMs = Number(process.env.N8N_TIMEOUT_MS || DEFAULT_TIMEOUT_MS);
-  if (
-    !Number.isInteger(timeoutMs) ||
-    timeoutMs < 1_000 ||
-    timeoutMs > MAX_TIMEOUT_MS
-  ) {
-    throw new ResearchServiceError(
-      "INVALID_CONFIGURATION",
-      503,
-      "N8N_TIMEOUT_MS must be an integer from 1000 to 60000.",
-    );
-  }
-
-  return {
-    transport,
-    url: url.toString(),
-    authHeaderName,
-    authHeaderValue,
-    timeoutMs,
-  };
 }
 
 export function normalizeN8nResearchResponse(

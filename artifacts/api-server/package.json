@@ -8,6 +8,8 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "check:n8n": "node ./scripts/check-n8n.mjs",
+    "check:pilot": "node ./scripts/check-n8n.mjs --offline --pilot",
+    "test:pilot": "node --test ./scripts/pilot-config.test.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

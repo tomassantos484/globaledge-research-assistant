@@ -10,7 +10,10 @@ An internal-style financial research platform for brokers, research analysts, an
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/api-server run check:n8n` — test only the separate n8n connection-test webhook
-- Fixture mode needs no secrets. Live mode uses server-side `APP_DATA_MODE`, `N8N_WEBHOOK_URL`, `N8N_CONNECTION_TEST_URL`, `N8N_AUTH_HEADER_NAME`, `N8N_AUTH_HEADER_VALUE`, and `N8N_TIMEOUT_MS`.
+- `pnpm --filter @workspace/api-server run check:pilot` — offline configuration validation only; no network requests
+- `pnpm --filter @workspace/api-server run test:pilot` — synthetic offline-check and merge-hook regression tests
+- Fixture mode needs no secrets. Final live research requires server-side `APP_DATA_MODE=live`, `N8N_TRANSPORT=chat`, and `N8N_FINAL_CHAT_URL`, `N8N_FINAL_CHAT_USERNAME`, `N8N_FINAL_CHAT_PASSWORD`. The echo and isolated connection-test settings remain supported separately.
+- Follow `artifacts/globaledge-brokerage/docs/restricted-pilot-runbook.md` before any production publication; the next release is a restricted pilot, not public paid research.
 
 ## Stack
 
@@ -35,7 +38,7 @@ An internal-style financial research platform for brokers, research analysts, an
 - The browser calls only the same-origin API. Only the server calls n8n, using server-side configuration and credentials.
 - `APP_DATA_MODE` defaults to `fixture`; setting `live` is explicit. Live failures never fall back to sample data.
 - The connection-test webhook is separate from the research webhook and cannot be parsed as a research answer.
-- The current workflow description has no evaluator or separate approval gate, so evaluation remains unavailable and guardrail checks remain unreported unless returned explicitly.
+- The final chat adapter preserves returned source metadata, evaluation scales and denominators, and the reported n8n saved-row status. Missing evaluation remains unavailable; do not infer a successful judge or guardrail check.
 
 ## Product
 
@@ -49,9 +52,9 @@ The institutional redesign brief supersedes the original seven-color palette and
 
 ## Gotchas
 
-- A newer primary n8n workflow export was supplied after the original build. The existing integration handoff describes an older topology; verify against the current export before changing integrations. A real successful execution and actual source datasets have not been verified.
-- Live mapping requires an explicit `status` and `answer` response from n8n. The adapter intentionally does not guess whether `text`, `output`, or another field contains the final answer.
-- The in-memory 60-request/minute limiter is shared per process, resets on restart, and is not production-grade access control.
+- The original integration handoff describes an older topology. Prefer `artifacts/globaledge-brokerage/docs/final-workflow-connection.md` and the current export; preserve tested workflow logic. A successful Preview integration does not verify the current published build.
+- Final chat mapping requires its versioned integration payload with matching session and answer. The separate legacy echo adapter requires explicit `status` and `answer` fields; neither path guesses arbitrary response shapes.
+- Request limits are per process: six per IP/minute, twenty overall/minute, and two concurrent research calls. They reset on restart and do not enforce a shared Autoscale spending quota.
 - Do not expose live mode publicly until access restrictions and suitable rate limiting are configured.
 
 ## Pointers
