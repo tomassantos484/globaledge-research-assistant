@@ -1,50 +1,7 @@
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { ResearchSource } from "@workspace/api-client-react";
 import { ArrowUpRight, Info } from "lucide-react";
 import { safeExternalUrl, sourceKindLabel } from "@/lib/research";
-
-export function CitationText({
-  text,
-  sources,
-  onSelect,
-}: {
-  text: string;
-  sources: ResearchSource[];
-  onSelect: (id: string) => void;
-}) {
-  const sourceIds = useMemo(() => new Set(sources.map((s) => s.id)), [sources]);
-  const parts = text.split(/(\[[^\]]{1,80}\])/g);
-  return (
-    <>
-      {parts.map((part, index) => {
-        const candidate = part.startsWith("[") ? part.slice(1, -1) : "";
-        if (candidate && sourceIds.has(candidate)) {
-          return (
-            <button
-              className="citation-link"
-              data-testid={`citation-${candidate}`}
-              key={`${candidate}-${index}`}
-              onClick={() => onSelect(candidate)}
-              type="button"
-              aria-label={`View source ${candidate}`}
-            >
-              {candidate}
-            </button>
-          );
-        }
-        if (candidate) {
-          return (
-            <span className="citation-unavailable" key={`missing-${candidate}-${index}`}>
-              <code>{part}</code>
-              <span>Source details unavailable</span>
-            </span>
-          );
-        }
-        return <span key={`fragment-${index}`}>{part}</span>;
-      })}
-    </>
-  );
-}
 
 const UNAVAILABLE = "Unavailable";
 

@@ -3,7 +3,9 @@ import { Link, useLocation, useParams } from "wouter";
 import type { ResearchResult } from "@workspace/api-client-react";
 import { BookMarked, Check, ChevronDown, Copy, FileSearch, Info, Plus, Printer, ShieldAlert } from "lucide-react";
 import { EmptyState, PageHeader, Tag, usePageTitle } from "@/components/common";
-import { CitationText, SourceCard } from "@/components/evidence";
+import { SourceCard } from "@/components/evidence";
+import { ResearchMarkdown } from "@/components/research-markdown";
+import { markdownCitationIds } from "@/lib/markdown-citations";
 import { useResearchStore, storageScopeLabel } from "@/lib/research-store";
 import { useAccess } from "@/lib/demo-access";
 import { useToast } from "@/hooks/use-toast";
@@ -11,11 +13,9 @@ import {
   FIXTURE_LABEL,
   SOURCE_KINDS,
   buildBriefText,
-  citedIds,
   formatLocalTime,
   outcomeLabel,
   sourceGroupLabel,
-  structureAnswer,
 } from "@/lib/research";
 
 type Metric = NonNullable<ResearchResult["evaluation"]["overall"]>;
@@ -50,7 +50,7 @@ export default function BriefPage() {
   const outcome = record?.outcome;
   const answerVisible = outcome === "answered" && !!result?.answer;
   const answerText = answerVisible ? result!.answer! : "";
-  const structured = useMemo(() => structureAnswer(answerText), [answerText]);
+  const references = useMemo(() => markdownCitationIds(answerText, new Set(result?.sources.map(source => source.id))), [answerText, result?.sources]);
   const insufficientText = outcome === "insufficient" ? result?.answer ?? null : null;
 
   if (!record || !result) {
@@ -62,7 +62,7 @@ export default function BriefPage() {
   }
 
   const sample = result.mode === "fixture";
-  const unmatched = citedIds(answerText).filter((id) => !result.sources.some((s) => s.id === id));
+  const unmatched = references.filter((id) => !result.sources.some((s) => s.id === id));
   const missingDates = result.sources.filter((s) => !s.date).length;
   const missingUrls = result.sources.filter((s) => !s.url).length;
   const canSave = can("saved") && (outcome === "answered" || outcome === "insufficient");
@@ -157,7 +157,7 @@ export default function BriefPage() {
       <div className="brief-grid">
         <div className="brief-main">
           <section className="panel" aria-labelledby="summary-heading">
-            <div className="panel-head"><h2 id="summary-heading">Executive Summary</h2></div>
+            <div className="panel-head"><h2 id="summary-heading">Research Response</h2></div>
             <div className="panel-body">
               {outcome === "blocked" ? (
                 <div className="withheld" data-testid="text-blocked-answer-hidden">
@@ -168,39 +168,19 @@ export default function BriefPage() {
                   </div>
                 </div>
               ) : answerVisible ? (
-                <div className="answer-body" data-testid="text-answer">
-                  {structured.paragraphs.map((p, i) => (
-                    <p key={i}><CitationText text={p} sources={result.sources} onSelect={focusSource} /></p>
-                  ))}
-                  {!structured.paragraphs.length && <p className="is-unavailable">The response contained only itemised findings, listed below.</p>}
+                <div className="answer-body markdown-answer" data-testid="text-answer">
+                  <ResearchMarkdown text={answerText} sources={result.sources} onSelect={focusSource} />
                 </div>
               ) : (
                 <div data-testid="text-insufficient-answer" className="answer-body">
                   <p className="evidence-gap-lead">The records don't support a full answer.</p>
-                  <p>{insufficientText || result.guardrails.safeMessage || "No answer was returned. Available evidence and limitations are listed below."}</p>
+                  <div className="markdown-answer"><ResearchMarkdown
+                    text={insufficientText || result.guardrails.safeMessage || "No answer was returned. Available evidence and limitations are listed below."}
+                    sources={result.sources} onSelect={focusSource} /></div>
                 </div>
               )}
             </div>
           </section>
-
-          {answerVisible && (
-            <section className="panel" aria-labelledby="findings-heading">
-              <div className="panel-head"><h2 id="findings-heading">Key Findings</h2></div>
-              <div className="panel-body">
-                {structured.findings.length ? (
-                  <ul className="findings">
-                    {structured.findings.map((f, i) => (
-                      <li key={i}><CitationText text={f} sources={result.sources} onSelect={focusSource} /></li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="is-unavailable" data-testid="text-findings-unavailable">
-                    The response didn't itemise findings. GlobalEdge doesn't extract or rewrite findings from the summary, so none are listed here.
-                  </p>
-                )}
-              </div>
-            </section>
-          )}
 
           <section className="panel" aria-labelledby="sources-heading">
             <div className="panel-head">

@@ -441,6 +441,32 @@ code { font-family: var(--app-font-mono); }
 .answer-body { font-size: 15px; line-height: 1.7; color: var(--ge-ink); max-width: 76ch; overflow-wrap: anywhere; }
 .answer-body p { margin: 0 0 14px; }
 .answer-body p:last-child { margin-bottom: 0; }
+.markdown-answer > :first-child { margin-top: 0; }
+.markdown-answer > :last-child { margin-bottom: 0; }
+.markdown-answer :is(h3, h4, h5, h6) { color: var(--ge-navy); font-weight: 650; line-height: 1.4; margin: 24px 0 10px; }
+.markdown-answer h3 { font-size: 18px; }
+.markdown-answer h4 { font-size: 16px; }
+.markdown-answer :is(h5, h6) { font-size: 15px; }
+.markdown-answer :is(ul, ol) { padding-left: 24px; margin: 10px 0 16px; }
+.markdown-answer ul { list-style: disc; }
+.markdown-answer ol { list-style: decimal; }
+.markdown-answer ul ul { list-style: circle; }
+.markdown-answer li { margin: 6px 0; }
+.markdown-answer li > :is(ul, ol) { margin: 6px 0; }
+.markdown-answer li > p { margin: 4px 0; }
+.markdown-answer strong { font-weight: 700; }
+.markdown-answer a { color: var(--ge-accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.markdown-answer blockquote { margin: 16px 0; padding: 10px 14px; border-left: 1px solid var(--ge-line-2); background: var(--ge-surface-2); }
+.markdown-answer pre { max-width: 100%; overflow-x: auto; padding: 12px; background: var(--ge-surface-2); border-radius: var(--radius); }
+.markdown-answer :not(pre) > code { padding: 1px 4px; background: var(--ge-surface-2); border-radius: 3px; overflow-wrap: anywhere; }
+.markdown-answer code { font: 12px/1.6 var(--app-font-mono); }
+.markdown-answer hr { margin: 20px 0; border: 0; border-top: 1px solid var(--ge-line); }
+.markdown-table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; margin: 16px 0; }
+.markdown-answer table { border-collapse: collapse; min-width: 100%; font-size: 13px; }
+.markdown-answer :is(th, td) { border: 1px solid var(--ge-line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.markdown-answer th { background: var(--ge-surface-2); font-weight: 600; }
+.markdown-answer .contains-task-list { padding-left: 0; list-style: none; }
+.markdown-answer .task-list-item input { margin-right: 8px; }
 .evidence-gap-lead { font-weight: 600; }
 .withheld { display: flex; gap: 10px; padding: 12px 14px; border: 1px solid #e7c4c4; border-radius: var(--radius); background: var(--ge-negative-wash); color: #8f3434; font-size: 14px; }
 .withheld p { margin: 0 0 4px; }

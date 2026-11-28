@@ -254,48 +254,6 @@ export function outcomeLabel(outcome: Outcome) {
   }[outcome];
 }
 
-const BULLET = /^\s*(?:[-*\u2022]|\d+[.)])\s+(.+)$/;
-
-/**
- * Splits an answer into readable paragraphs and any findings the service
- * itself itemised as list lines. Nothing is summarised or rewritten.
- */
-export function structureAnswer(text: string) {
-  const paragraphs: string[] = [];
-  const findings: string[] = [];
-  let buffer: string[] = [];
-  const flush = () => {
-    const joined = buffer.join(" ").trim();
-    buffer = [];
-    if (!joined) return;
-    if (joined.length <= 640) {
-      paragraphs.push(joined);
-      return;
-    }
-    const sentences = joined.split(/(?<=[.!?])\s+(?=[A-Z[])/);
-    for (let i = 0; i < sentences.length; i += 3) {
-      paragraphs.push(sentences.slice(i, i + 3).join(" "));
-    }
-  };
-  for (const line of text.split(/\r?\n/)) {
-    const bullet = line.match(BULLET);
-    if (bullet) {
-      flush();
-      findings.push(bullet[1].trim());
-    } else if (!line.trim()) {
-      flush();
-    } else {
-      buffer.push(line.trim());
-    }
-  }
-  flush();
-  return { paragraphs, findings };
-}
-
-export function citedIds(text: string) {
-  return Array.from(text.matchAll(/\[([^\]]{1,80})\]/g), (match) => match[1]);
-}
-
 export function formatLocalTime(timestamp: number) {
   return new Intl.DateTimeFormat(undefined, {
     day: "2-digit",
@@ -334,7 +292,7 @@ export function buildBriefText(
     `Company or ticker: ${extras.company || "Not specified"}`,
     `Recorded locally: ${formatLocalTime(extras.recordedAt)}`,
     "",
-    "Executive Summary",
+    "Research Response",
     answerText,
     "",
     "Supporting Evidence",
