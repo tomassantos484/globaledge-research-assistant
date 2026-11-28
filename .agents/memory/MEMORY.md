@@ -1,2 +1,3 @@
 - [Primary research audience](research-audience.md) — Brokers researching historical evidence are the primary design audience.
 - [Narrow-screen verification](narrow-screen-verification.md) — Check available content width with classic scrollbars, not just the configured viewport.
+- [Workflow change boundary](workflow-change-boundary.md) — Preserve tested n8n research logic; keep connection changes minimal.

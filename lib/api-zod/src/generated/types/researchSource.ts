@@ -34,4 +34,16 @@ export interface ResearchSource {
   /** @nullable */
   excerpt: string | null;
   usage: ResearchSourceUsage;
+  /** @nullable */
+  company?: string | null;
+  /** @nullable */
+  ticker?: string | null;
+  /** @nullable */
+  section?: string | null;
+  /** @nullable */
+  fiscalQuarter?: string | null;
+  /** @nullable */
+  close?: number | null;
+  /** @nullable */
+  retrievalCount?: number | null;
 }

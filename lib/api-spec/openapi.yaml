@@ -90,6 +90,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+        "409":
+          description: Request ID was already submitted and was not executed again
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
         "429":
           description: Too many requests
           content:
@@ -166,6 +172,18 @@ components:
         usage:
           type: string
           enum: [cited, retrieved, unknown]
+        company:
+          type: ["string", "null"]
+        ticker:
+          type: ["string", "null"]
+        section:
+          type: ["string", "null"]
+        fiscalQuarter:
+          type: ["string", "null"]
+        close:
+          type: ["number", "null"]
+        retrievalCount:
+          type: ["integer", "null"]
       required:
         - id
         - kind
@@ -185,7 +203,7 @@ components:
       properties:
         status:
           type: string
-          enum: [complete, pending, unavailable, failed]
+          enum: [complete, partial, pending, unavailable, failed]
         groundedness:
           anyOf:
             - $ref: "#/components/schemas/Metric"
@@ -208,6 +226,8 @@ components:
           type: ["string", "null"]
         rubricVersion:
           type: ["string", "null"]
+        details:
+          $ref: "#/components/schemas/EvaluationDetails"
       required:
         - status
         - groundedness
@@ -217,6 +237,52 @@ components:
         - verdict
         - judgeModel
         - rubricVersion
+    ChunkAssessment:
+      type: object
+      properties:
+        chunkId:
+          type: string
+        relevant:
+          type: ["boolean", "null"]
+        reason:
+          type: ["string", "null"]
+      required: [chunkId, relevant, reason]
+    EvaluationDetails:
+      type: object
+      properties:
+        rawStatus:
+          type: ["string", "null"]
+        evaluatedAt:
+          type: ["string", "null"]
+        evidenceStatus:
+          type: ["string", "null"]
+        unsupportedClaims:
+          type: array
+          items:
+            type: string
+        chunkAssessments:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChunkAssessment"
+        warnings:
+          type: array
+          items:
+            type: string
+        relevantChunks:
+          type: ["integer", "null"]
+        totalUniqueChunks:
+          type: ["integer", "null"]
+        relevantRetrievalHits:
+          type: ["integer", "null"]
+        totalRetrievalHits:
+          type: ["integer", "null"]
+        rawHitRelevanceRate:
+          type: ["number", "null"]
+        unsupportedClaimCount:
+          type: ["integer", "null"]
+        storageRowId:
+          type: ["string", "null"]
+      required: [rawStatus, evaluatedAt, evidenceStatus, unsupportedClaims, chunkAssessments, warnings, relevantChunks, totalUniqueChunks, relevantRetrievalHits, totalRetrievalHits, rawHitRelevanceRate, unsupportedClaimCount, storageRowId]
     ResearchGuardrails:
       type: object
       additionalProperties: false

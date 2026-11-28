@@ -78,12 +78,18 @@ export const AskGlobalEdgeResponse = zod.object({
   "page": zod.number().int().nullable(),
   "recordId": zod.string().nullable(),
   "excerpt": zod.string().nullable(),
-  "usage": zod.enum(['cited', 'retrieved', 'unknown'])
+  "usage": zod.enum(['cited', 'retrieved', 'unknown']),
+  "company": zod.string().nullish(),
+  "ticker": zod.string().nullish(),
+  "section": zod.string().nullish(),
+  "fiscalQuarter": zod.string().nullish(),
+  "close": zod.number().nullish(),
+  "retrievalCount": zod.number().int().nullish()
 })),
   "warnings": zod.array(zod.string()),
   "referencePeriod": zod.string().nullable(),
   "evaluation": zod.object({
-  "status": zod.enum(['complete', 'pending', 'unavailable', 'failed']),
+  "status": zod.enum(['complete', 'partial', 'pending', 'unavailable', 'failed']),
   "groundedness": zod.union([zod.object({
   "value": zod.number().nullable(),
   "scaleMin": zod.number().nullable(),
@@ -114,7 +120,26 @@ export const AskGlobalEdgeResponse = zod.object({
 }),zod.null()]),
   "verdict": zod.string().nullable(),
   "judgeModel": zod.string().nullable(),
-  "rubricVersion": zod.string().nullable()
+  "rubricVersion": zod.string().nullable(),
+  "details": zod.object({
+  "rawStatus": zod.string().nullable(),
+  "evaluatedAt": zod.string().nullable(),
+  "evidenceStatus": zod.string().nullable(),
+  "unsupportedClaims": zod.array(zod.string()),
+  "chunkAssessments": zod.array(zod.object({
+  "chunkId": zod.string(),
+  "relevant": zod.boolean().nullable(),
+  "reason": zod.string().nullable()
+})),
+  "warnings": zod.array(zod.string()),
+  "relevantChunks": zod.number().int().nullable(),
+  "totalUniqueChunks": zod.number().int().nullable(),
+  "relevantRetrievalHits": zod.number().int().nullable(),
+  "totalRetrievalHits": zod.number().int().nullable(),
+  "rawHitRelevanceRate": zod.number().nullable(),
+  "unsupportedClaimCount": zod.number().int().nullable(),
+  "storageRowId": zod.string().nullable()
+}).optional()
 }),
   "guardrails": zod.object({
   "input": zod.enum(['passed', 'blocked', 'not_reported']),

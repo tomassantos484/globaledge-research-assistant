@@ -4,6 +4,7 @@ import {
   type ResearchResult,
   type ResearchSource,
 } from "@workspace/api-zod";
+import { ChatResponseError, normalizeChatResponse } from "./chat-response";
 
 export const SAMPLE_DATA_LABEL = "Sample data - interface demonstration only.";
 
@@ -44,7 +45,11 @@ export function getQuestionMaxLength(): number {
 
 export function getResearchRuntimeStatus() {
   const hasAuth = Boolean(process.env.N8N_AUTH_HEADER_VALUE?.trim());
-  const researchWebhookConfigured = Boolean(
+  const researchWebhookConfigured = getTransport() === "chat" ? Boolean(
+    process.env.N8N_FINAL_CHAT_URL?.trim() &&
+    process.env.N8N_FINAL_CHAT_USERNAME &&
+    process.env.N8N_FINAL_CHAT_PASSWORD,
+  ) : Boolean(
     process.env.N8N_WEBHOOK_URL?.trim() && hasAuth,
   );
   const connectionTestConfigured = Boolean(
@@ -90,8 +95,9 @@ async function askLiveResearch(
         [config.authHeaderName]: config.authHeaderValue,
       },
       body: JSON.stringify({
-        question: request.question,
-        requestId: request.requestId,
+        ...(config.transport === "chat"
+          ? { action: "sendMessage", chatInput: request.question, sessionId: request.requestId }
+          : { question: request.question, requestId: request.requestId }),
       }),
     });
   } catch (error) {
@@ -149,8 +155,29 @@ async function askLiveResearch(
 
   let payload: unknown;
   try {
-    payload = await response.json();
-  } catch {
+    // Bound the streamed body rather than trusting Content-Length.
+    const reader = response.body?.getReader();
+    if (!reader) throw new Error("Empty body");
+    const parts: Uint8Array[] = [];
+    let bytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > 2_000_000) {
+        await reader.cancel();
+        throw new ResearchServiceError("UPSTREAM_RESPONSE_TOO_LARGE", 502,
+          "The workflow response exceeded the 2 MB response limit.");
+      }
+      parts.push(value);
+    }
+    payload = JSON.parse(Buffer.concat(parts).toString("utf8"));
+  } catch (error) {
+    if (error instanceof ResearchServiceError) throw error;
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) {
+      throw new ResearchServiceError("UPSTREAM_TIMEOUT", 504,
+        "The research response timed out. The n8n execution may still finish; it was not retried.");
+    }
     throw new ResearchServiceError(
       "UPSTREAM_INVALID_JSON",
       502,
@@ -158,14 +185,38 @@ async function askLiveResearch(
     );
   }
 
+  if (config.transport === "chat") {
+    try {
+      return normalizeChatResponse(payload, request, Date.now() - startedAt);
+    } catch (error) {
+      throw invalidUpstreamResponse(error instanceof ChatResponseError
+        ? error.message : "The final workflow returned an invalid integration response.");
+    }
+  }
   return normalizeN8nResearchResponse(payload, request, Date.now() - startedAt);
 }
 
+function getTransport(): "echo" | "chat" {
+  const value = process.env.N8N_TRANSPORT?.trim() || "echo";
+  if (value !== "echo" && value !== "chat") {
+    throw new ResearchServiceError("INVALID_CONFIGURATION", 503, "N8N_TRANSPORT must be echo or chat.");
+  }
+  return value;
+}
+
 function getResearchConfig() {
-  const urlValue = process.env.N8N_WEBHOOK_URL?.trim();
-  const authHeaderName =
+  const transport = getTransport();
+  const username = process.env.N8N_FINAL_CHAT_USERNAME;
+  const password = process.env.N8N_FINAL_CHAT_PASSWORD;
+  if (transport === "chat" && (!username || !password || username.includes(":"))) {
+    throw new ResearchServiceError("MISSING_CONFIGURATION", 503, "The final chat requires a Basic Auth username without colons and a password.");
+  }
+  const urlValue = (transport === "chat" ? process.env.N8N_FINAL_CHAT_URL : process.env.N8N_WEBHOOK_URL)?.trim();
+  const authHeaderName = transport === "chat" ? "Authorization" :
     process.env.N8N_AUTH_HEADER_NAME?.trim() || "X-GlobalEdge-Key";
-  const authHeaderValue = process.env.N8N_AUTH_HEADER_VALUE;
+  const authHeaderValue = transport === "chat"
+    ? `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`
+    : process.env.N8N_AUTH_HEADER_VALUE;
 
   if (!urlValue || !authHeaderValue?.trim()) {
     throw new ResearchServiceError(
@@ -203,7 +254,7 @@ function getResearchConfig() {
     url.protocol === "http:" &&
     ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
   if (
-    (url.protocol !== "https:" && !isLocalHttp) ||
+    (url.protocol !== "https:" && !(isLocalHttp && transport === "echo")) ||
     url.username ||
     url.password
   ) {
@@ -228,6 +279,7 @@ function getResearchConfig() {
   }
 
   return {
+    transport,
     url: url.toString(),
     authHeaderName,
     authHeaderValue,

@@ -85,3 +85,6 @@ timeoutMs = 20000
 [userenv]
 
 [userenv.shared]
+
+[userenv.development]
+N8N_TRANSPORT = "chat"

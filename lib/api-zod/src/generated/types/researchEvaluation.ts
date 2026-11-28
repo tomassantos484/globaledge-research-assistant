@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { EvaluationDetails } from './evaluationDetails';
 import type { Metric } from './metric';
 import type { ResearchEvaluationStatus } from './researchEvaluationStatus';
 
@@ -20,4 +21,5 @@ export interface ResearchEvaluation {
   judgeModel: string | null;
   /** @nullable */
   rubricVersion: string | null;
+  details?: EvaluationDetails;
 }

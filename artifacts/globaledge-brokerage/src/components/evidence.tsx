@@ -114,6 +114,16 @@ export function SourceCard({
           </div>
         ))}
       </dl>
+      {(source.company || source.ticker || source.section || source.fiscalQuarter || source.close != null) && (
+        <dl className="source-fields">
+          {source.company && <div><dt>Company</dt><dd>{source.company}</dd></div>}
+          {source.ticker && <div><dt>Ticker</dt><dd>{source.ticker}</dd></div>}
+          {source.section && <div><dt>Section</dt><dd>{source.section}</dd></div>}
+          {source.fiscalQuarter && <div><dt>Fiscal quarter</dt><dd>{source.fiscalQuarter}</dd></div>}
+          {source.close != null && <div><dt>Closing price</dt><dd className="num">{source.close}</dd></div>}
+        </dl>
+      )}
+      {source.retrievalCount != null && <p className="fine-print">Retrieved {source.retrievalCount} time{source.retrievalCount === 1 ? "" : "s"}. Retrieved evidence does not establish that the answer cited this passage.</p>}
       {source.excerpt ? (
         <blockquote>{source.excerpt}</blockquote>
       ) : (

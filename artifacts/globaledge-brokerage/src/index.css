@@ -454,6 +454,10 @@ code { font-family: var(--app-font-mono); }
 .evidence-group + .evidence-group { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--ge-line); }
 .evidence-group h3 { margin: 0 0 10px; font-size: 14px; font-weight: 650; color: var(--ge-ink); }
 .source-stack { display: grid; gap: 10px; }
+.research-archives .source-stack { grid-template-columns: minmax(0, 1fr); }
+.research-archives .input { min-width: 0; max-width: 100%; }
+.archive-record { min-width: 0; overflow-wrap: anywhere; }
+.archive-record summary { cursor: pointer; overflow-wrap: anywhere; }
 .source-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
 .source-card { padding: 14px 16px; border: 1px solid var(--ge-line); border-left: 3px solid var(--ge-line-2); border-radius: var(--radius); background: var(--ge-surface); scroll-margin: 90px; transition: border-color .2s ease, background-color .2s ease; }
 .source-card:focus { outline: none; }

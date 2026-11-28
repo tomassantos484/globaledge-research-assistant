@@ -80,6 +80,18 @@ export interface ResearchSource {
   /** @nullable */
   excerpt: string | null;
   usage: ResearchSourceUsage;
+  /** @nullable */
+  company?: string | null;
+  /** @nullable */
+  ticker?: string | null;
+  /** @nullable */
+  section?: string | null;
+  /** @nullable */
+  fiscalQuarter?: string | null;
+  /** @nullable */
+  close?: number | null;
+  /** @nullable */
+  retrievalCount?: number | null;
 }
 
 export type ResearchEvaluationStatus = typeof ResearchEvaluationStatus[keyof typeof ResearchEvaluationStatus];
@@ -87,10 +99,45 @@ export type ResearchEvaluationStatus = typeof ResearchEvaluationStatus[keyof typ
 
 export const ResearchEvaluationStatus = {
   complete: 'complete',
+  partial: 'partial',
   pending: 'pending',
   unavailable: 'unavailable',
   failed: 'failed',
 } as const;
+
+export interface ChunkAssessment {
+  chunkId: string;
+  /** @nullable */
+  relevant: boolean | null;
+  /** @nullable */
+  reason: string | null;
+}
+
+export interface EvaluationDetails {
+  /** @nullable */
+  rawStatus: string | null;
+  /** @nullable */
+  evaluatedAt: string | null;
+  /** @nullable */
+  evidenceStatus: string | null;
+  unsupportedClaims: string[];
+  chunkAssessments: ChunkAssessment[];
+  warnings: string[];
+  /** @nullable */
+  relevantChunks: number | null;
+  /** @nullable */
+  totalUniqueChunks: number | null;
+  /** @nullable */
+  relevantRetrievalHits: number | null;
+  /** @nullable */
+  totalRetrievalHits: number | null;
+  /** @nullable */
+  rawHitRelevanceRate: number | null;
+  /** @nullable */
+  unsupportedClaimCount: number | null;
+  /** @nullable */
+  storageRowId: string | null;
+}
 
 export interface ResearchEvaluation {
   status: ResearchEvaluationStatus;
@@ -104,6 +151,7 @@ export interface ResearchEvaluation {
   judgeModel: string | null;
   /** @nullable */
   rubricVersion: string | null;
+  details?: EvaluationDetails;
 }
 
 export type ResearchGuardrailsInput = typeof ResearchGuardrailsInput[keyof typeof ResearchGuardrailsInput];

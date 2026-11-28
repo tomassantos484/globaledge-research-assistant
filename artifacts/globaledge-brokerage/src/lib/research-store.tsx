@@ -154,7 +154,8 @@ export function ResearchStoreProvider({ children }: { children: ReactNode }) {
   const activeRequestRef = useRef<string | null>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
-  const ask = useAskGlobalEdge();
+  // A retry could repeat paid generation and insert another evaluation row.
+  const ask = useAskGlobalEdge({ mutation: { retry: false } });
   const mutateRef = useRef(ask.mutate);
   mutateRef.current = ask.mutate;
 

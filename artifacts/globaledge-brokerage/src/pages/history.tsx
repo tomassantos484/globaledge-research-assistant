@@ -14,6 +14,7 @@ import { EmptyState, PageHeader, Tag } from "@/components/common";
 import { useAccess } from "@/lib/demo-access";
 import { storageScopeLabel, useResearchStore } from "@/lib/research-store";
 import { formatLocalTime, outcomeLabel } from "@/lib/research";
+import { ResearchArchives } from "@/components/research-archives";
 
 export default function HistoryPage() {
   const { records, remove, clearHistory, loadQuestion, active } = useResearchStore();
@@ -42,7 +43,7 @@ export default function HistoryPage() {
         )}
       />
       <p className="scope-line">
-        History is kept on this device for the active demonstration role. Custom and live requests last for this session only; illustrative sample briefs stay in this browser. Nothing here is shared or retained by GlobalEdge.
+        History is kept on this device for the active demonstration role. Custom and live briefs last for this session only; illustrative sample briefs stay in this browser. The connected n8n workflow separately stores evaluation rows. Removing local history does not delete those rows.
       </p>
 
       <section className="panel" aria-label="Research history">
@@ -104,6 +105,7 @@ export default function HistoryPage() {
         )}
       </section>
 
+      <ResearchArchives />
       <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>
         <AlertDialogContent>
           <AlertDialogTitle>Clear research history?</AlertDialogTitle>

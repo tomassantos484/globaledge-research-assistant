@@ -11,6 +11,7 @@ export type ResearchEvaluationStatus = typeof ResearchEvaluationStatus[keyof typ
 
 export const ResearchEvaluationStatus = {
   complete: 'complete',
+  partial: 'partial',
   pending: 'pending',
   unavailable: 'unavailable',
   failed: 'failed',

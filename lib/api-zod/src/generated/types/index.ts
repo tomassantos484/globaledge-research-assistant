@@ -7,6 +7,8 @@
  */
 
 export * from './apiError';
+export * from './chunkAssessment';
+export * from './evaluationDetails';
 export * from './healthStatus';
 export * from './metric';
 export * from './researchError';

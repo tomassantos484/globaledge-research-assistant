@@ -129,7 +129,7 @@ export function isResearchResult(value: unknown): value is ResearchResult {
         typeof item.error.safeMessage === "string" &&
         typeof item.error.retryable === "boolean")) &&
     !!evaluation &&
-    ["complete", "pending", "unavailable", "failed"].includes(
+    ["complete", "partial", "pending", "unavailable", "failed"].includes(
       evaluation.status,
     ) &&
     validMetric(evaluation.groundedness) &&
@@ -344,6 +344,15 @@ export function buildBriefText(
     "Historical datasets only. No current prices, future outcomes, or investment recommendations are provided.",
     `Reference period: ${result.referencePeriod || "Not provided"}`,
     `Evaluation: ${result.evaluation.status}; storage: ${result.evaluationStorageStatus.replaceAll("_", " ")}`,
+    ...(result.evaluation.details ? [
+      `Workflow evaluation status: ${result.evaluation.details.rawStatus ?? "Not reported"}`,
+      `Evaluated at: ${result.evaluation.details.evaluatedAt ?? "Not reported"}`,
+      `Groundedness: ${result.evaluation.groundedness?.value ?? "Unavailable"} / 0–5`,
+      `Groundedness reason: ${result.evaluation.groundedness?.explanation ?? "Not reported"}`,
+      `Context precision: ${result.evaluation.contextPrecision?.value ?? "Unavailable"}; distinct passages: ${result.evaluation.details.relevantChunks ?? "?"} / ${result.evaluation.details.totalUniqueChunks ?? "?"}`,
+      `Unsupported claims: ${result.evaluation.details.unsupportedClaims.join("; ") || "None listed"}`,
+      `Evaluation row: ${result.evaluation.details.storageRowId ?? "Not confirmed"}`,
+    ] : []),
     `Input guardrail: ${result.guardrails.input.replace("_", " ")}; output guardrail: ${result.guardrails.output.replace("_", " ")}`,
     `Research reference: ${result.runId || result.requestId}`,
     ...(result.warnings.length ? ["", "Warnings", ...result.warnings] : []),

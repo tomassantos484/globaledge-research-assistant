@@ -46,6 +46,7 @@ export default function BriefPage() {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   const result = record?.result ?? null;
+  const evaluationDetails = result?.evaluation.details;
   const outcome = record?.outcome;
   const answerVisible = outcome === "answered" && !!result?.answer;
   const answerText = answerVisible ? result!.answer! : "";
@@ -279,32 +280,54 @@ export default function BriefPage() {
                 <div><dt>Retrieved sources</dt><dd className="num">{result.sources.length}</dd></div>
                 <div><dt>Response time</dt><dd className="num">{result.backendElapsedMs === null ? "Not reported" : `${result.backendElapsedMs.toLocaleString()} ms`}</dd></div>
                 <div><dt>Evaluation status</dt><dd>{result.evaluation.status}</dd></div>
+                {evaluationDetails?.rawStatus && <div><dt>Workflow status</dt><dd>{evaluationDetails.rawStatus}</dd></div>}
+                {evaluationDetails?.evaluatedAt && <div><dt>Evaluated at</dt><dd>{new Date(evaluationDetails.evaluatedAt).toLocaleString()}</dd></div>}
                 <div><dt>Input guardrail</dt><dd>{result.guardrails.input.replace("_", " ")}</dd></div>
                 <div><dt>Output guardrail</dt><dd>{result.guardrails.output.replace("_", " ")}</dd></div>
                 <div><dt>Quality score storage</dt><dd>{result.evaluationStorageStatus.replaceAll("_", " ")}</dd></div>
+                {evaluationDetails?.storageRowId && <div><dt>Evaluation row</dt><dd className="mono">{evaluationDetails.storageRowId}</dd></div>}
                 {result.evaluation.verdict && <div><dt>Evaluation verdict</dt><dd>{result.evaluation.verdict}</dd></div>}
                 <div><dt>Stored</dt><dd>{storageScopeLabel(record.persistence)}</dd></div>
               </dl>
               <div className="quality no-print">
                 <button type="button" className="quality-toggle" aria-expanded={qualityOpen} aria-controls={qualityOpen ? "quality-details" : undefined}
                   onClick={() => setQualityOpen((o) => !o)} data-testid="button-quality-accordion">
-                  <span>Quality review: {result.evaluation.status === "complete" ? "evaluation available" : "unavailable for this run"}</span>
+                  <span>Quality review: {result.evaluation.status === "complete" ? "evaluation available" : result.evaluation.status === "partial" ? "partial evaluation" : "unavailable for this run"}</span>
                   <ChevronDown size={15} className={qualityOpen ? "rot" : ""} aria-hidden="true" />
                 </button>
                 {qualityOpen && (
                   <div id="quality-details" data-testid="panel-quality" className="quality-content">
-                    {result.evaluation.status !== "complete" ? (
-                      <p>The service didn't return a completed quality review.</p>
-                    ) : (
+                    {result.evaluation.status !== "complete" && (
+                      <p>The service didn't return a complete quality review. Any valid returned scores are shown below.</p>
+                    )}
                       <>
                         <MetricRow label="Groundedness" value={result.evaluation.groundedness} />
-                        <MetricRow label="Answer relevance" value={result.evaluation.answerRelevance} />
+                        {result.evaluation.answerRelevance && <MetricRow label="Answer relevance" value={result.evaluation.answerRelevance} />}
                         <MetricRow label="Context precision" value={result.evaluation.contextPrecision} />
+                        {evaluationDetails && (
+                          <>
+                            <p className="fine-print">These are model judgments, not verification of accuracy or investment suitability.</p>
+                            {evaluationDetails.evidenceStatus === "PRICE_ONLY" && <p>Context precision is not applicable to price-only evidence.</p>}
+                            <p>Distinct relevant passages: {evaluationDetails.relevantChunks ?? "Not reported"} / {evaluationDetails.totalUniqueChunks ?? "Not reported"}</p>
+                            <p>Relevant retrieval hits: {evaluationDetails.relevantRetrievalHits ?? "Not reported"} / {evaluationDetails.totalRetrievalHits ?? "Not reported"}. Repeated hits are separate from distinct-passage precision.</p>
+                            <h3>Unsupported claims ({evaluationDetails.unsupportedClaimCount ?? "not reported"})</h3>
+                            {evaluationDetails.unsupportedClaims.length ? (
+                              <ul>{evaluationDetails.unsupportedClaims.map((claim, index) => <li key={index}>{claim}</li>)}</ul>
+                            ) : <p>None listed by the workflow. This does not independently verify the answer.</p>}
+                            {!!evaluationDetails.chunkAssessments.length && <>
+                              <h3>Passage relevance</h3>
+                              <ul>{evaluationDetails.chunkAssessments.map(a => <li key={a.chunkId}>
+                                <button type="button" className="citation-link" onClick={() => focusSource(a.chunkId)} aria-label={`View retrieved passage ${a.chunkId}`}>{a.chunkId}</button>
+                                {": "}{a.relevant === null ? "Not assessed" : a.relevant ? "Relevant" : "Not relevant"}{a.reason ? ` — ${a.reason}` : ""}
+                              </li>)}</ul>
+                            </>}
+                            {!!evaluationDetails.warnings.length && <><h3>Evaluation warnings</h3><ul>{evaluationDetails.warnings.map((w, index) => <li key={index}>{w}</li>)}</ul></>}
+                          </>
+                        )}
                         {result.evaluation.judgeModel && (
                           <p className="fine-print">Judge: {result.evaluation.judgeModel}{result.evaluation.rubricVersion ? ` · Rubric ${result.evaluation.rubricVersion}` : ""}</p>
                         )}
                       </>
-                    )}
                   </div>
                 )}
               </div>
