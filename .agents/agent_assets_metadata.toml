@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "NN6ql8ZJs89P5PeOtzim2"
+uri = "file://generated-artifacts/n8n-setup/globaledge-n8n-table-setup.html"
+type = "html"
+title = "GlobalEdge n8n table setup"
+description = "Exact field types and node bindings for all eight final-workflow tables, with header-only CSV downloads. No imported historical rows or workflow changes."
+logical_id = "565200df-191f-45ad-920a-bf3fee442530"
+content_hash = "sha256:64b47e90fa6a801131a7fd8fca061d0047af61338cb94c1def1d4b133d1a4615"
+size = 13964
+mtime_ms = 1795837140319
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:a6af1aa6-4037-4d8b-9d97-4cfedf792ef0/565200df-191f-45ad-920a-bf3fee442530/ee545bc1-01ea-4fa4-9d2c-62e76cf695eb"
+storage_version_token = "1795837144753281"
+content_type = "text/html"
