@@ -1,5 +1,5 @@
 - [Primary research audience](research-audience.md) — Brokers researching historical evidence are the primary design audience.
 - [Narrow-screen verification](narrow-screen-verification.md) — Check available content width with classic scrollbars, not just the configured viewport.
 - [Workflow change boundary](workflow-change-boundary.md) — Preserve tested n8n research logic; keep connection changes minimal.
-- [Pilot release boundary](pilot-release-boundary.md) — The next production release is a restricted pilot, not an unrestricted public launch.
+- [School project release scope](school-project-release-scope.md) — Focus on a working production demonstration, not a complex pilot launch process.
 - [Catalog upgrade verification](catalog-upgrade-verification.md) — Check actual consumer versions after synchronizing workspace installs; lockfile-only verification can miss stale links.
