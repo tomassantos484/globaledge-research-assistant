@@ -37,6 +37,9 @@ export default function GovernancePage() {
   const { can } = useAccess();
   const runtime = useGetResearchRuntimeStatus();
   const status = runtime.data;
+  const connectionLabel = status?.researchReachability === "not_configured"
+    ? "not configured"
+    : "configured, not verified";
   const [selectedId, selectRecord] = useRecordSelection();
 
   useEffect(() => {
@@ -109,7 +112,7 @@ export default function GovernancePage() {
           <>
             <div className="notice notice-sample saved-disclosure" data-testid="notice-saved-demo">
               <ShieldCheck size={16} aria-hidden="true" />
-              <p>Demonstration access to non-sensitive school-project data. The role selector is not authentication and the server enforces no permissions. Scores are automated suggestions, not regulatory certification or human approval. Separately, the research connection above stays "configured, not verified".</p>
+              <p>Demonstration access to non-sensitive school-project data. The role selector is not authentication and the server enforces no permissions; records are visible to anyone who can reach this app. Scores are automated suggestions, not regulatory certification or human approval. Separately, the research connection is {status ? connectionLabel : "unavailable"}; saved-table access does not verify it.</p>
             </div>
             <SavedEvaluationBrowser selectedId={selectedId} onSelect={selectRecord} />
           </>

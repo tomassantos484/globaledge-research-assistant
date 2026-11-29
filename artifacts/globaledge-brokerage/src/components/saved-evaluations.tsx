@@ -20,7 +20,9 @@ function score(value: number | null, max: number, digits: number) {
 
 export function StatusTag({ record }: { record: AuditRecord }) {
   const s = record.evaluationStatus;
-  const tone = !s ? "muted" : /fail|error/i.test(s) ? "negative" : /complete|pass|success/i.test(s) ? "positive" : "neutral";
+  const tone = s === "EVALUATED_WITH_EVIDENCE" || s === "EVALUATED_PRICE_ONLY" ? "positive"
+    : s && /fail|error|invalid|rejected/i.test(s) ? "negative"
+      : s ? "neutral" : "muted";
   return <Tag tone={tone}>{s ?? "Status not recorded"}</Tag>;
 }
 
@@ -134,7 +136,7 @@ export function SavedEvaluationBrowser({ selectedId, onSelect }: { selectedId: n
             <ul className="saved-list" data-testid="list-saved-evaluations">
               {shown.map((r) => {
                 const id = Number(r.id);
-                const selectable = Number.isInteger(id) && id > 0;
+                const selectable = Number.isSafeInteger(id) && id > 0;
                 const on = selectable && id === selectedId;
                 return (
                   <li key={r.id}>
@@ -259,7 +261,9 @@ export function SavedEvaluationDetail({ id, onClose }: { id: number | null; onCl
                 <ul className="saved-claims">{d.unsupportedClaims.map((c, i) => (
                   <li key={i}><strong>{c.claim}</strong>{c.reason && <span className="cell-sub">{c.reason}</span>}</li>
                 ))}</ul>
-              ) : <p className="body-sm">None were listed in the stored evaluation.</p>}
+              ) : <p className="body-sm">{r.unsupportedClaimCount === 0
+                ? "The evaluator reported zero unsupported claims."
+                : "Individual unsupported-claim details were not recorded or could not be read."}</p>}
             </section>
 
             <section className="saved-section" aria-labelledby="saved-src-h">
@@ -276,6 +280,7 @@ export function SavedEvaluationDetail({ id, onClose }: { id: number | null; onCl
                         {a && <Tag tone={a.relevant === true ? "positive" : a.relevant === false ? "negative" : "muted"}>{a.relevant === true ? "Judged relevant" : a.relevant === false ? "Judged not relevant" : "Relevance not recorded"}</Tag>}
                       </div>
                       <strong className="saved-src-title">{sourceLabel(s)}</strong>
+                      {s.url && <a className="text-link saved-source-link" href={s.url} target="_blank" rel="noopener noreferrer">Open recorded source</a>}
                       <span className="cell-sub">{[s.company, s.publisher, s.fiscalQuarter, s.date, s.page != null ? `p. ${s.page}` : null].filter(Boolean).join(" · ") || "Source metadata not recorded"}</span>
                       {s.excerpt && <p className="saved-excerpt">{s.excerpt}</p>}
                       {a?.reason && <p className="fine-print">Assessment: {a.reason}</p>}

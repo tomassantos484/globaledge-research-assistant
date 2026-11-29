@@ -40,7 +40,7 @@ Use “GlobalEdge Brokerage” with “Market Intelligence & Research,” or the
 
 ## Evidence on Hand
 
-The app includes labeled demonstration fixtures and five supplied questions. A primary n8n export was supplied after the original build; the [workflow handoff](docs/n8n-integration.md) predates that export and describes a different topology. Actual source datasets and a saved successful workflow response have not been verified. Do not claim validation against untested materials.
+The app includes labeled demonstration fixtures and five supplied questions. The earlier [workflow handoff](docs/n8n-integration.md) predates the final export and describes a different topology. A production research request was verified on 2026-11-28, returning structured evaluation, 14 retrieved records, and a saved evaluation row. The application now reads saved evaluations through a separately configured, read-only n8n API endpoint; that endpoint does not run research. Retrieved records are not a substitute for independently validating underlying sources. The published app uses demonstration roles only: they do not authenticate visitors or restrict saved-record access. Only opt in to shared saved records when they are appropriate for anyone who can reach the public demonstration.
 
 ## Product Principles
 

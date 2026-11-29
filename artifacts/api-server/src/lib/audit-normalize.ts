@@ -47,6 +47,9 @@ export function normalizeAuditRecord(value: unknown): AuditRecord {
   if (unsupportedClaimCount !== null && unsupportedClaimCount > 0) {
     reviewReasons.push("The evaluator identified unsupported claims.");
   }
+  if (unsupportedClaimCount === null) {
+    reviewReasons.push("The unsupported-claim count was not recorded.");
+  }
   if (!evaluationStatus || !["EVALUATED_WITH_EVIDENCE", "EVALUATED_PRICE_ONLY"].includes(evaluationStatus)) {
     reviewReasons.push("The stored evaluation is incomplete or has an unrecognized status.");
   }
@@ -61,6 +64,14 @@ export function normalizeAuditRecord(value: unknown): AuditRecord {
     reviewReasons.push("Context precision was not recorded or could not be validated.");
   }
   if (chunks === null) reviewReasons.push("Stored retrieved passages could not be read.");
+  if (chunks && chunks.some(item =>
+    !object(item) ||
+    typeof item.chunk_id !== "string" ||
+    !/^C[1-9]\d*$/.test(item.chunk_id) ||
+    typeof item.content !== "string",
+  )) {
+    reviewReasons.push("Some stored passage records are incomplete or invalid.");
+  }
   const original = value.original_id;
   return {
     id: String(value.id),

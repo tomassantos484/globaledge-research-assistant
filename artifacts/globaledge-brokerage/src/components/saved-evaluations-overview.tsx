@@ -41,7 +41,7 @@ export function SavedEvaluationsOverview() {
           <ul className="activity-list" data-testid="list-saved-overview">
             {records.slice(0, 6).map((r) => {
               const id = Number(r.id);
-              const ok = Number.isInteger(id) && id > 0;
+              const ok = Number.isSafeInteger(id) && id > 0;
               return (
                 <li key={r.id}>
                   <div className="activity-question">

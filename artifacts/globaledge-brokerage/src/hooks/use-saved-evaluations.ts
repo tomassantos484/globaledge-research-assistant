@@ -43,7 +43,7 @@ export function useRecordSelection() {
   const search = useSearch();
   const [location, navigate] = useLocation();
   const raw = Number(new URLSearchParams(search).get("record"));
-  const selectedId = Number.isInteger(raw) && raw > 0 ? raw : null;
+  const selectedId = Number.isSafeInteger(raw) && raw > 0 ? raw : null;
   const select = (id: number | null) => navigate(id ? `${location}?record=${id}` : location, { replace: true });
   return [selectedId, select] as const;
 }
