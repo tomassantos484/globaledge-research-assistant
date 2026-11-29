@@ -1,4 +1,4 @@
-modules = ["nodejs-24"]
+modules = ["nodejs-24", "python-base-3.13"]
 
 [deployment]
 router = "application"
@@ -88,3 +88,4 @@ timeoutMs = 20000
 
 [userenv.development]
 N8N_TRANSPORT = "chat"
+N8N_AUDIT_DEMO_ENABLED = "true"

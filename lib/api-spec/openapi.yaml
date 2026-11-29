@@ -41,6 +41,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ResearchRuntimeStatus"
+  /audit/records:
+    get:
+      operationId: listAuditRecords
+      tags: [research]
+      summary: Read saved school-project evaluations
+      description: Read-only access to the configured n8n table, explicitly enabled for non-sensitive demonstration data. Demonstration roles are not authentication.
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 25, default: 10 }
+        - in: query
+          name: cursor
+          schema: { type: string, minLength: 1, maxLength: 2048 }
+        - in: query
+          name: search
+          description: Search the stored text fields without generating research.
+          schema: { type: string, maxLength: 200 }
+      responses:
+        "200":
+          description: A newest-first page of saved evaluations
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditPage" }
+        "400": { $ref: "#/components/responses/AuditError" }
+        "429": { $ref: "#/components/responses/AuditError" }
+        "502": { $ref: "#/components/responses/AuditError" }
+        "503": { $ref: "#/components/responses/AuditError" }
+        "504": { $ref: "#/components/responses/AuditError" }
+  /audit/records/{id}:
+    get:
+      operationId: getAuditRecord
+      tags: [research]
+      summary: Read one stored evaluation and its recorded evidence
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer, minimum: 1, maximum: 9007199254740991 }
+      responses:
+        "200":
+          description: Stored answer, retrieved passages, and evaluation details
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuditRecordDetail" }
+        "400": { $ref: "#/components/responses/AuditError" }
+        "404": { $ref: "#/components/responses/AuditError" }
+        "429": { $ref: "#/components/responses/AuditError" }
+        "502": { $ref: "#/components/responses/AuditError" }
+        "503": { $ref: "#/components/responses/AuditError" }
+        "504": { $ref: "#/components/responses/AuditError" }
   /ask:
     post:
       operationId: askGlobalEdge
@@ -103,7 +153,79 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiError"
 components:
+  responses:
+    AuditError:
+      description: The saved-record request could not be completed
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ApiError" }
   schemas:
+    AuditRecord:
+      type: object
+      additionalProperties: false
+      required: [id, originalReference, question, recordedAt, evaluationStatus, groundedness, contextPrecision, relevantChunks, totalUniqueChunks, unsupportedClaimCount, passageCount, needsAttention, reviewReasons]
+      properties:
+        id: { type: string }
+        originalReference: { type: ["string", "null"], description: "Original reference stored by the workflow, not a verified application request ID." }
+        question: { type: ["string", "null"] }
+        recordedAt: { type: ["string", "null"], description: "Stored evaluation timestamp, falling back to the table creation timestamp." }
+        evaluationStatus: { type: ["string", "null"] }
+        groundedness: { type: ["number", "null"], minimum: 0, maximum: 5 }
+        contextPrecision: { type: ["number", "null"], minimum: 0, maximum: 1 }
+        relevantChunks: { type: ["integer", "null"], minimum: 0 }
+        totalUniqueChunks: { type: ["integer", "null"], minimum: 0 }
+        unsupportedClaimCount: { type: ["integer", "null"], minimum: 0 }
+        passageCount: { type: ["integer", "null"], minimum: 0 }
+        needsAttention: { type: boolean, description: "Derived review suggestion, not a human approval or compliance verdict." }
+        reviewReasons:
+          type: array
+          items: { type: string }
+    AuditPage:
+      type: object
+      additionalProperties: false
+      required: [records, nextCursor, fetchedAt, demonstrationAccess]
+      properties:
+        records:
+          type: array
+          items: { $ref: "#/components/schemas/AuditRecord" }
+        nextCursor: { type: ["string", "null"] }
+        fetchedAt: { type: string }
+        demonstrationAccess: { type: boolean, enum: [true] }
+    AuditClaim:
+      type: object
+      additionalProperties: false
+      required: [claim, reason]
+      properties:
+        claim: { type: string }
+        reason: { type: ["string", "null"] }
+    AuditAssessment:
+      type: object
+      additionalProperties: false
+      required: [chunkId, relevant, reason]
+      properties:
+        chunkId: { type: string }
+        relevant: { type: ["boolean", "null"] }
+        reason: { type: ["string", "null"] }
+    AuditRecordDetail:
+      type: object
+      additionalProperties: false
+      required: [record, answer, groundednessReason, sources, assessments, unsupportedClaims, notes]
+      properties:
+        record: { $ref: "#/components/schemas/AuditRecord" }
+        answer: { type: ["string", "null"] }
+        groundednessReason: { type: ["string", "null"] }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/ResearchSource" }
+        assessments:
+          type: array
+          items: { $ref: "#/components/schemas/AuditAssessment" }
+        unsupportedClaims:
+          type: array
+          items: { $ref: "#/components/schemas/AuditClaim" }
+        notes:
+          type: array
+          items: { type: string }
     HealthStatus:
       type: object
       properties:

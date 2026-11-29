@@ -14,6 +14,8 @@ import { EmptyState, PageHeader, Tag } from "@/components/common";
 import { useAccess } from "@/lib/demo-access";
 import { storageScopeLabel, useResearchStore } from "@/lib/research-store";
 import { formatLocalTime, outcomeLabel } from "@/lib/research";
+import { SavedEvaluationBrowser } from "@/components/saved-evaluations";
+import { useRecordSelection } from "@/hooks/use-saved-evaluations";
 import { ResearchArchives } from "@/components/research-archives";
 
 export default function HistoryPage() {
@@ -30,6 +32,22 @@ export default function HistoryPage() {
       .filter((r) => !q || r.question.toLowerCase().includes(q) || (r.company ?? "").toLowerCase().includes(q))
       .sort((a, b) => (order === "desc" ? b.recordedAt - a.recordedAt : a.recordedAt - b.recordedAt));
   }, [records, query, order]);
+
+  const [selectedId, selectRecord] = useRecordSelection();
+
+  if (can("audit")) {
+    return (
+      <div className="page-wide">
+        <PageHeader title="Research History" subtitle="Saved research evaluations stored by the research workflow, newest first." />
+        <p className="scope-line">
+          Demonstration access to non-sensitive school-project data. The role selector is not authentication and the server enforces no permissions. Scores are automated suggestions, not certification. <Link href="/governance" className="text-link">Research policies</Link>
+        </p>
+        <section className="panel" aria-label="Saved research evaluations" data-testid="section-history-saved">
+          <SavedEvaluationBrowser selectedId={selectedId} onSelect={selectRecord} />
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="page-wide">

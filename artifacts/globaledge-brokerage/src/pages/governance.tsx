@@ -1,10 +1,11 @@
 import { useGetResearchRuntimeStatus } from "@workspace/api-client-react";
-import { ShieldCheck } from "lucide-react";
+import { useEffect } from "react";
+import { useRecordSelection } from "@/hooks/use-saved-evaluations";
+import { Database, ShieldCheck } from "lucide-react";
+import { SavedEvaluationBrowser } from "@/components/saved-evaluations";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { EmptyState, PageHeader, Panel } from "@/components/common";
 import { ROLES, useAccess } from "@/lib/demo-access";
-import { useResearchStore } from "@/lib/research-store";
-import { formatLocalTime, outcomeLabel } from "@/lib/research";
 
 const SECTIONS = [
   { id: "coverage", label: "Data Scope", heading: "Research Data Coverage", body: [
@@ -36,8 +37,21 @@ export default function GovernancePage() {
   const { can } = useAccess();
   const runtime = useGetResearchRuntimeStatus();
   const status = runtime.data;
-  const { sampleAuditRecords } = useResearchStore();
-  const audit = [...sampleAuditRecords].sort((a, b) => b.recordedAt - a.recordedAt);
+  const [selectedId, selectRecord] = useRecordSelection();
+
+  useEffect(() => {
+    const reveal = () => {
+      const h = window.location.hash;
+      if (!(h === "#saved-evaluations" || h === "#audit" || new URLSearchParams(window.location.search).get("record"))) return;
+      const el = document.getElementById("saved-evaluations");
+      if (!el) return;
+      el.scrollIntoView({ block: "start" });
+      el.focus({ preventScroll: true });
+    };
+    const t = window.setTimeout(reveal, 0);
+    window.addEventListener("hashchange", reveal);
+    return () => { window.clearTimeout(t); window.removeEventListener("hashchange", reveal); };
+  }, []);
 
   return (
     <div className="page-wide">
@@ -81,44 +95,27 @@ export default function GovernancePage() {
         </aside>
       </div>
 
-      <section className="panel" id="audit" aria-labelledby="audit-heading" tabIndex={-1}>
+      <section className="panel" id="saved-evaluations" tabIndex={-1} aria-labelledby="saved-heading" data-testid="section-saved-evaluations">
         <div className="panel-head">
-          <h2 id="audit-heading">Research Audit Metadata</h2>
-          <span className="mono-meta">Recorded on this device</span>
+          <span id="audit" aria-hidden="true" />
+          <h2 id="saved-heading">Saved Research Evaluations</h2>
+          <span className="mono-meta">Shared record table, read only</span>
         </div>
         {!can("audit") ? (
-          <EmptyState icon={<ShieldCheck size={18} />} title="Available to the Compliance / Administrator demonstration role">
-            Switch roles in Account &amp; Preferences to view the audit table.
+          <EmptyState icon={<Database size={18} />} title="Available to the Compliance / Administrator demonstration role">
+            Switch roles in Account &amp; Preferences to inspect saved evaluations.
           </EmptyState>
-        ) : audit.length ? (
-          <div className="table-wrap">
-            <table className="data-table" data-testid="table-audit">
-              <thead><tr><th>Reference</th><th>Role</th><th>Recorded locally</th><th>Mode</th><th>Status</th><th>Input guardrail</th><th>Output guardrail</th><th>Evaluation</th><th className="num">Sources</th><th className="num">Response</th></tr></thead>
-              <tbody>
-                {audit.map((r) => (
-                  <tr key={r.id}>
-                    <td className="mono-meta"><code>{r.result?.runId || r.id}</code></td>
-                    <td>{ROLES[r.roleId].label}</td>
-                    <td className="num mono-meta nowrap">{formatLocalTime(r.recordedAt)}</td>
-                    <td>{r.result ? (r.result.mode === "fixture" ? "Sample" : "Service") : "Not returned"}</td>
-                    <td>{outcomeLabel(r.outcome)}</td>
-                    <td>{r.result ? r.result.guardrails.input.replace("_", " ") : "Not returned"}</td>
-                    <td>{r.result ? r.result.guardrails.output.replace("_", " ") : "Not returned"}</td>
-                    <td>{r.result ? r.result.evaluation.status : "Not returned"}</td>
-                    <td className="num">{r.result ? r.result.sources.length : "-"}</td>
-                    <td className="num">{r.result?.backendElapsedMs != null ? `${r.result.backendElapsedMs.toLocaleString()} ms` : "Not reported"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="fine-print table-note">Shows sample-template briefs from any demonstration role in this browser, plus this role's own session requests. Custom and live requests from other roles aren't shown. Values appear only as reported by the service.</p>
-          </div>
         ) : (
-          <EmptyState icon={<ShieldCheck size={18} />} title="No audit metadata recorded" testId="state-audit-empty">
-            Metadata appears after research runs in this browser. No server-side audit log is connected.
-          </EmptyState>
+          <>
+            <div className="notice notice-sample saved-disclosure" data-testid="notice-saved-demo">
+              <ShieldCheck size={16} aria-hidden="true" />
+              <p>Demonstration access to non-sensitive school-project data. The role selector is not authentication and the server enforces no permissions. Scores are automated suggestions, not regulatory certification or human approval. Separately, the research connection above stays "configured, not verified".</p>
+            </div>
+            <SavedEvaluationBrowser selectedId={selectedId} onSelect={selectRecord} />
+          </>
         )}
       </section>
+
     </div>
   );
 }

@@ -36,6 +36,147 @@ export const GetResearchRuntimeStatusResponse = zod.object({
 
 
 /**
+ * Read-only access to the configured n8n table, explicitly enabled for non-sensitive demonstration data. Demonstration roles are not authentication.
+ * @summary Read saved school-project evaluations
+ */
+export const listAuditRecordsQueryLimitDefault = 10;
+export const listAuditRecordsQueryLimitMin = 1;
+export const listAuditRecordsQueryLimitMax = 25;
+
+export const listAuditRecordsQueryCursorMin = 1;
+export const listAuditRecordsQueryCursorMax = 2048;
+
+export const listAuditRecordsQuerySearchMax = 200;
+
+
+
+export const ListAuditRecordsQueryParams = zod.object({
+  "limit": zod.coerce.number().int().min(listAuditRecordsQueryLimitMin).max(listAuditRecordsQueryLimitMax).default(listAuditRecordsQueryLimitDefault),
+  "cursor": zod.coerce.string().min(listAuditRecordsQueryCursorMin).max(listAuditRecordsQueryCursorMax).optional(),
+  "search": zod.coerce.string().max(listAuditRecordsQuerySearchMax).optional().describe('Search the stored text fields without generating research.')
+})
+
+export const listAuditRecordsResponseRecordsItemGroundednessMin = 0;
+export const listAuditRecordsResponseRecordsItemGroundednessMax = 5;
+
+export const listAuditRecordsResponseRecordsItemContextPrecisionMin = 0;
+export const listAuditRecordsResponseRecordsItemContextPrecisionMax = 1;
+
+export const listAuditRecordsResponseRecordsItemRelevantChunksMin = 0;
+
+export const listAuditRecordsResponseRecordsItemTotalUniqueChunksMin = 0;
+
+export const listAuditRecordsResponseRecordsItemUnsupportedClaimCountMin = 0;
+
+export const listAuditRecordsResponseRecordsItemPassageCountMin = 0;
+
+
+
+export const ListAuditRecordsResponse = zod.object({
+  "records": zod.array(zod.object({
+  "id": zod.string(),
+  "originalReference": zod.string().nullable().describe('Original reference stored by the workflow, not a verified application request ID.'),
+  "question": zod.string().nullable(),
+  "recordedAt": zod.string().nullable().describe('Stored evaluation timestamp, falling back to the table creation timestamp.'),
+  "evaluationStatus": zod.string().nullable(),
+  "groundedness": zod.number().min(listAuditRecordsResponseRecordsItemGroundednessMin).max(listAuditRecordsResponseRecordsItemGroundednessMax).nullable(),
+  "contextPrecision": zod.number().min(listAuditRecordsResponseRecordsItemContextPrecisionMin).max(listAuditRecordsResponseRecordsItemContextPrecisionMax).nullable(),
+  "relevantChunks": zod.int().min(listAuditRecordsResponseRecordsItemRelevantChunksMin).nullable(),
+  "totalUniqueChunks": zod.int().min(listAuditRecordsResponseRecordsItemTotalUniqueChunksMin).nullable(),
+  "unsupportedClaimCount": zod.int().min(listAuditRecordsResponseRecordsItemUnsupportedClaimCountMin).nullable(),
+  "passageCount": zod.int().min(listAuditRecordsResponseRecordsItemPassageCountMin).nullable(),
+  "needsAttention": zod.boolean().describe('Derived review suggestion, not a human approval or compliance verdict.'),
+  "reviewReasons": zod.array(zod.string())
+})),
+  "nextCursor": zod.string().nullable(),
+  "fetchedAt": zod.string(),
+  "demonstrationAccess": zod.literal(true)
+})
+
+
+/**
+ * @summary Read one stored evaluation and its recorded evidence
+ */
+export const getAuditRecordPathIdMin = 1;
+export const getAuditRecordPathIdMax = 9007199254740991;
+
+
+
+export const GetAuditRecordParams = zod.object({
+  "id": zod.coerce.number().int().min(getAuditRecordPathIdMin).max(getAuditRecordPathIdMax)
+})
+
+export const getAuditRecordResponseRecordGroundednessMin = 0;
+export const getAuditRecordResponseRecordGroundednessMax = 5;
+
+export const getAuditRecordResponseRecordContextPrecisionMin = 0;
+export const getAuditRecordResponseRecordContextPrecisionMax = 1;
+
+export const getAuditRecordResponseRecordRelevantChunksMin = 0;
+
+export const getAuditRecordResponseRecordTotalUniqueChunksMin = 0;
+
+export const getAuditRecordResponseRecordUnsupportedClaimCountMin = 0;
+
+export const getAuditRecordResponseRecordPassageCountMin = 0;
+
+export const getAuditRecordResponseSourcesItemIdMin = 1;
+export const getAuditRecordResponseSourcesItemIdMax = 80;
+
+
+
+export const GetAuditRecordResponse = zod.object({
+  "record": zod.object({
+  "id": zod.string(),
+  "originalReference": zod.string().nullable().describe('Original reference stored by the workflow, not a verified application request ID.'),
+  "question": zod.string().nullable(),
+  "recordedAt": zod.string().nullable().describe('Stored evaluation timestamp, falling back to the table creation timestamp.'),
+  "evaluationStatus": zod.string().nullable(),
+  "groundedness": zod.number().min(getAuditRecordResponseRecordGroundednessMin).max(getAuditRecordResponseRecordGroundednessMax).nullable(),
+  "contextPrecision": zod.number().min(getAuditRecordResponseRecordContextPrecisionMin).max(getAuditRecordResponseRecordContextPrecisionMax).nullable(),
+  "relevantChunks": zod.int().min(getAuditRecordResponseRecordRelevantChunksMin).nullable(),
+  "totalUniqueChunks": zod.int().min(getAuditRecordResponseRecordTotalUniqueChunksMin).nullable(),
+  "unsupportedClaimCount": zod.int().min(getAuditRecordResponseRecordUnsupportedClaimCountMin).nullable(),
+  "passageCount": zod.int().min(getAuditRecordResponseRecordPassageCountMin).nullable(),
+  "needsAttention": zod.boolean().describe('Derived review suggestion, not a human approval or compliance verdict.'),
+  "reviewReasons": zod.array(zod.string())
+}),
+  "answer": zod.string().nullable(),
+  "groundednessReason": zod.string().nullable(),
+  "sources": zod.array(zod.object({
+  "id": zod.string().min(getAuditRecordResponseSourcesItemIdMin).max(getAuditRecordResponseSourcesItemIdMax),
+  "kind": zod.enum(['filing', 'news', 'price']),
+  "title": zod.string().nullable(),
+  "documentName": zod.string().nullable(),
+  "publisher": zod.string().nullable(),
+  "url": zod.string().nullable(),
+  "date": zod.string().nullable(),
+  "dateMeaning": zod.string().nullable(),
+  "page": zod.int().nullable(),
+  "recordId": zod.string().nullable(),
+  "excerpt": zod.string().nullable(),
+  "usage": zod.enum(['cited', 'retrieved', 'unknown']),
+  "company": zod.string().nullish(),
+  "ticker": zod.string().nullish(),
+  "section": zod.string().nullish(),
+  "fiscalQuarter": zod.string().nullish(),
+  "close": zod.number().nullish(),
+  "retrievalCount": zod.int().nullish()
+})),
+  "assessments": zod.array(zod.object({
+  "chunkId": zod.string(),
+  "relevant": zod.boolean().nullable(),
+  "reason": zod.string().nullable()
+})),
+  "unsupportedClaims": zod.array(zod.object({
+  "claim": zod.string(),
+  "reason": zod.string().nullable()
+})),
+  "notes": zod.array(zod.string())
+})
+
+
+/**
  * Submits a single question to the configured research transport and returns a normalized result.
  * @summary Ask a research question
  */

@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { ArrowRight, BookMarked, FileSearch, History, Library, Plus, ShieldCheck, Users } from "lucide-react";
+import { ComplianceDashboard } from "@/components/compliance-dashboard";
 import { EmptyState, PageHeader, Panel, Tag, useConnectionState } from "@/components/common";
 import { useAccess } from "@/lib/demo-access";
 import { useResearchStore, storageScopeLabel } from "@/lib/research-store";
@@ -18,6 +19,8 @@ export default function DashboardPage() {
     kind,
     count: records.reduce((n, r) => n + (r.result?.sources.filter((s) => s.kind === kind).length ?? 0), 0),
   }));
+
+  if (can("audit")) return <ComplianceDashboard />;
 
   return (
     <div className="page-wide">
@@ -97,14 +100,6 @@ export default function DashboardPage() {
           </Panel>
         )}
 
-        {can("audit") && (
-          <Panel title="Audit Metadata" id="audit-heading" flush>
-            <EmptyState icon={<ShieldCheck size={18} />} title="Review recorded research metadata"
-              action={<Link href="/governance#audit" className="btn btn-secondary">Open audit view</Link>}>
-              Reference IDs, modes, statuses and any guardrail or evaluation values the service reported, for requests recorded in this browser.
-            </EmptyState>
-          </Panel>
-        )}
         </div>
 
         <div className="dash-column">

@@ -7,9 +7,16 @@
  */
 
 export * from './apiError';
+export * from './auditAssessment';
+export * from './auditClaim';
+export * from './auditErrorResponse';
+export * from './auditPage';
+export * from './auditRecord';
+export * from './auditRecordDetail';
 export * from './chunkAssessment';
 export * from './evaluationDetails';
 export * from './healthStatus';
+export * from './listAuditRecordsParams';
 export * from './metric';
 export * from './researchError';
 export * from './researchEvaluation';

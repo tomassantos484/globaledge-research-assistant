@@ -26,7 +26,11 @@ import type {
 
 import type {
   ApiError,
+  AuditErrorResponse,
+  AuditPage,
+  AuditRecordDetail,
   HealthStatus,
+  ListAuditRecordsParams,
   ResearchQuestion,
   ResearchResult,
   ResearchRuntimeStatus
@@ -295,6 +299,228 @@ export function useGetResearchRuntimeStatus<TData = Awaited<ReturnType<typeof ge
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getGetResearchRuntimeStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAuditRecordsUrl = (params?: ListAuditRecordsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/audit/records?${stringifiedParams}` : `/api/audit/records`
+}
+
+/**
+ * Read-only access to the configured n8n table, explicitly enabled for non-sensitive demonstration data. Demonstration roles are not authentication.
+ * @summary Read saved school-project evaluations
+ */
+export const listAuditRecords = async (params?: ListAuditRecordsParams, options?: Parameters<typeof customFetch>[1]): Promise<AuditPage> => {
+
+  return customFetch<AuditPage>(getListAuditRecordsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAuditRecordsQueryKey = (params?: ListAuditRecordsParams,) => {
+    return [
+    `/api/audit/records`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAuditRecordsQueryOptions = <TData = Awaited<ReturnType<typeof listAuditRecords>>, TError = ErrorType<AuditErrorResponse>>(params?: ListAuditRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuditRecords>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAuditRecordsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAuditRecords>>> = ({ signal }) => listAuditRecords(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAuditRecords>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAuditRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof listAuditRecords>>>
+export type ListAuditRecordsQueryError = ErrorType<AuditErrorResponse>
+
+
+/**
+ * Read-only access to the configured n8n table, explicitly enabled for non-sensitive demonstration data. Demonstration roles are not authentication.
+ * @summary Read saved school-project evaluations
+ */
+export function useListAuditRecords<TData = Awaited<ReturnType<typeof listAuditRecords>>, TError = ErrorType<AuditErrorResponse>>(
+ params: undefined |  ListAuditRecordsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuditRecords>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAuditRecords>>,
+          TError,
+          Awaited<ReturnType<typeof listAuditRecords>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Read-only access to the configured n8n table, explicitly enabled for non-sensitive demonstration data. Demonstration roles are not authentication.
+ * @summary Read saved school-project evaluations
+ */
+export function useListAuditRecords<TData = Awaited<ReturnType<typeof listAuditRecords>>, TError = ErrorType<AuditErrorResponse>>(
+ params?: ListAuditRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuditRecords>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAuditRecords>>,
+          TError,
+          Awaited<ReturnType<typeof listAuditRecords>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Read-only access to the configured n8n table, explicitly enabled for non-sensitive demonstration data. Demonstration roles are not authentication.
+ * @summary Read saved school-project evaluations
+ */
+export function useListAuditRecords<TData = Awaited<ReturnType<typeof listAuditRecords>>, TError = ErrorType<AuditErrorResponse>>(
+ params?: ListAuditRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuditRecords>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Read-only access to the configured n8n table, explicitly enabled for non-sensitive demonstration data. Demonstration roles are not authentication.
+ * @summary Read saved school-project evaluations
+ */
+export function useListAuditRecords<TData = Awaited<ReturnType<typeof listAuditRecords>>, TError = ErrorType<AuditErrorResponse>>(
+ params?: ListAuditRecordsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuditRecords>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAuditRecordsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAuditRecordUrl = (id: number,) => {
+
+
+
+
+  return `/api/audit/records/${id}`
+}
+
+/**
+ * @summary Read one stored evaluation and its recorded evidence
+ */
+export const getAuditRecord = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<AuditRecordDetail> => {
+
+  return customFetch<AuditRecordDetail>(getGetAuditRecordUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAuditRecordQueryKey = (id: number,) => {
+    return [
+    `/api/audit/records/${id}`
+    ] as const;
+    }
+
+
+export const getGetAuditRecordQueryOptions = <TData = Awaited<ReturnType<typeof getAuditRecord>>, TError = ErrorType<AuditErrorResponse>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuditRecord>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAuditRecordQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuditRecord>>> = ({ signal }) => getAuditRecord(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuditRecord>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAuditRecordQueryResult = NonNullable<Awaited<ReturnType<typeof getAuditRecord>>>
+export type GetAuditRecordQueryError = ErrorType<AuditErrorResponse>
+
+
+/** @summary Read one stored evaluation and its recorded evidence */
+export function useGetAuditRecord<TData = Awaited<ReturnType<typeof getAuditRecord>>, TError = ErrorType<AuditErrorResponse>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuditRecord>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuditRecord>>,
+          TError,
+          Awaited<ReturnType<typeof getAuditRecord>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read one stored evaluation and its recorded evidence */
+export function useGetAuditRecord<TData = Awaited<ReturnType<typeof getAuditRecord>>, TError = ErrorType<AuditErrorResponse>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuditRecord>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuditRecord>>,
+          TError,
+          Awaited<ReturnType<typeof getAuditRecord>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read one stored evaluation and its recorded evidence */
+export function useGetAuditRecord<TData = Awaited<ReturnType<typeof getAuditRecord>>, TError = ErrorType<AuditErrorResponse>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuditRecord>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Read one stored evaluation and its recorded evidence */
+export function useGetAuditRecord<TData = Awaited<ReturnType<typeof getAuditRecord>>, TError = ErrorType<AuditErrorResponse>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuditRecord>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAuditRecordQueryOptions(id,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

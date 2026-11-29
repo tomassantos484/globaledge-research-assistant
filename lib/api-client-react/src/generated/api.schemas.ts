@@ -5,35 +5,79 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-export interface HealthStatus {
-  status: string;
+export interface AuditRecord {
+  id: string;
+  /**
+     * Original reference stored by the workflow, not a verified application request ID.
+     * @nullable
+     */
+  originalReference: string | null;
+  /** @nullable */
+  question: string | null;
+  /**
+     * Stored evaluation timestamp, falling back to the table creation timestamp.
+     * @nullable
+     */
+  recordedAt: string | null;
+  /** @nullable */
+  evaluationStatus: string | null;
+  /**
+     * @minimum 0
+     * @maximum 5
+     * @nullable
+     */
+  groundedness: number | null;
+  /**
+     * @minimum 0
+     * @maximum 1
+     * @nullable
+     */
+  contextPrecision: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  relevantChunks: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  totalUniqueChunks: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  unsupportedClaimCount: number | null;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  passageCount: number | null;
+  /** Derived review suggestion, not a human approval or compliance verdict. */
+  needsAttention: boolean;
+  reviewReasons: string[];
 }
 
-export interface ResearchQuestion {
-  /**
-     * @minLength 1
-     * @maxLength 2000
-     */
-  question: string;
-  /**
-     * @minLength 8
-     * @maxLength 80
-     * @pattern ^[A-Za-z0-9][A-Za-z0-9._:-]*$
-     */
-  requestId: string;
+export interface AuditPage {
+  records: AuditRecord[];
+  /** @nullable */
+  nextCursor: string | null;
+  fetchedAt: string;
+  demonstrationAccess: true;
 }
 
-export interface Metric {
+export interface AuditClaim {
+  claim: string;
   /** @nullable */
-  value: number | null;
+  reason: string | null;
+}
+
+export interface AuditAssessment {
+  chunkId: string;
   /** @nullable */
-  scaleMin: number | null;
+  relevant: boolean | null;
   /** @nullable */
-  scaleMax: number | null;
-  /** @nullable */
-  method: string | null;
-  /** @nullable */
-  explanation: string | null;
+  reason: string | null;
 }
 
 export type ResearchSourceKind = typeof ResearchSourceKind[keyof typeof ResearchSourceKind];
@@ -92,6 +136,49 @@ export interface ResearchSource {
   close?: number | null;
   /** @nullable */
   retrievalCount?: number | null;
+}
+
+export interface AuditRecordDetail {
+  record: AuditRecord;
+  /** @nullable */
+  answer: string | null;
+  /** @nullable */
+  groundednessReason: string | null;
+  sources: ResearchSource[];
+  assessments: AuditAssessment[];
+  unsupportedClaims: AuditClaim[];
+  notes: string[];
+}
+
+export interface HealthStatus {
+  status: string;
+}
+
+export interface ResearchQuestion {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  question: string;
+  /**
+     * @minLength 8
+     * @maxLength 80
+     * @pattern ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+     */
+  requestId: string;
+}
+
+export interface Metric {
+  /** @nullable */
+  value: number | null;
+  /** @nullable */
+  scaleMin: number | null;
+  /** @nullable */
+  scaleMax: number | null;
+  /** @nullable */
+  method: string | null;
+  /** @nullable */
+  explanation: string | null;
 }
 
 export type ResearchEvaluationStatus = typeof ResearchEvaluationStatus[keyof typeof ResearchEvaluationStatus];
@@ -277,4 +364,27 @@ export interface ResearchRuntimeStatus {
      */
   questionMaxLength: number;
 }
+
+/**
+ * The saved-record request could not be completed
+ */
+export type AuditErrorResponse = ApiError;
+
+export type ListAuditRecordsParams = {
+  /**
+   * @minimum 1
+   * @maximum 25
+   */
+  limit?: number;
+  /**
+   * @minLength 1
+   * @maxLength 2048
+   */
+  cursor?: string;
+  /**
+   * Search the stored text fields without generating research.
+   * @maxLength 200
+   */
+  search?: string;
+};
 
