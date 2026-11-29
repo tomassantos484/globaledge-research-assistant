@@ -89,3 +89,6 @@ timeoutMs = 20000
 [userenv.development]
 N8N_TRANSPORT = "chat"
 N8N_AUDIT_DEMO_ENABLED = "true"
+
+[userenv.production]
+N8N_AUDIT_DEMO_ENABLED = "true"
