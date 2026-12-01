@@ -28,3 +28,17 @@ mtime_ms = 1795893112493
 storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:a6af1aa6-4037-4d8b-9d97-4cfedf792ef0/09afc432-6192-49d3-b37f-135f5895f022/db4bd58e-9a62-421c-9a6d-89f7848f6c09"
 storage_version_token = "1795893131434384"
 content_type = "text/html"
+
+[[outputs]]
+id = "_2tytNB1Czv3aV6I-WaNG"
+uri = "file://artifacts/globaledge-brokerage/docs/GlobalEdge_Project_Context.txt"
+type = "text"
+title = "GlobalEdge Project Context"
+description = "Copy-ready reference for the app, n8n integration, saved-record audit view, production status, and presentation plan. Credential values are omitted."
+logical_id = "36821a6b-1679-422e-9612-01a16c9488b6"
+content_hash = "sha256:c2244af9e634a9d30e8261e524536f9e35b4bbcae7a4f57e9d2f545c833edee1"
+size = 12834
+mtime_ms = 1796103359076
+storage_uri = "gcs://replit-rams-assets-worf/rams/assets/repl:a6af1aa6-4037-4d8b-9d97-4cfedf792ef0/36821a6b-1679-422e-9612-01a16c9488b6/3668cb3f-0233-4c83-a55d-12246e5b6fae"
+storage_version_token = "1796103359410009"
+content_type = "text/plain"

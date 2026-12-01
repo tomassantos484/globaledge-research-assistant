@@ -1,0 +1,125 @@
+GLOBALEDGE BROKERAGE — PROJECT AND APP CONTEXT
+Prepared: 2026-12-01
+Purpose: Copy/paste background for future work on the app or its school-project presentation.
+
+1. PROJECT PURPOSE
+GlobalEdge Brokerage is a school final-project proof of concept for broker research. It lets users ask questions about historical financial news, SEC filings, and historical stock-price records, then inspect an answer and the supporting material the workflow returned. Brokers are the primary design audience; Research Leads and Compliance / Administrator are additional demonstration roles.
+
+The product is research support, not a live market feed, price predictor, trading tool, or personalized investment recommendation. The data is limited to supplied snapshots and n8n-ingested records; dates, companies, and source types are not guaranteed to cover every question.
+
+The user has asked for a simple working school demonstration, not an enterprise pilot. Preserve the current working n8n workflow unless a change is essential. Do not make a new authentication system, database migration, complex rollout process, or team-sharing service a prerequisite for the school demonstration.
+
+2. APP AND WORKSPACE
+The web app is GlobalEdge Brokerage Research Assistant. It is a React/Vite frontend with an Express API in a pnpm monorepo. The existing web app and API are separate registered artifacts. The browser calls the same-origin app API; it does not call n8n directly. OpenAPI is the source of truth for shared request/response contracts and generated client/Zod code.
+
+Main app areas:
+- Dashboard
+- Research Workspace
+- Research History
+- Saved Briefs
+- Source Library
+- Compliance & Governance
+- Settings
+
+Preview URL supplied in the conversation:
+https://a6af1aa6-4037-4d8b-9d97-4cfedf792ef0-00-1ck3s9vwej1n2.worf.replit.dev/
+
+Last verified published-app URL:
+https://global-edge-brokerage.replit.app
+
+Deployment status is time-sensitive. The latest known state at preparation time is described in section 8; recheck the deployed app before claiming the newest changes are live.
+
+3. USER ROLES AND WHAT IS ACTUALLY CONNECTED
+Broker
+- Can run research, inspect briefs and sources, and use local/session research history and saved briefs.
+- The brief shows available source details, limitations, and evaluation data when the workflow returned them.
+
+Research Lead
+- Has the Broker research, source, history, and saved-brief screens plus a Team Research Activity panel.
+- The panel currently reports that no shared research service is connected. Do not claim team-wide records, shared activity, or real supervisory controls.
+
+Compliance / Administrator
+- Has dashboard, history, source, governance, settings, and audit views. This role does not submit research from the interface.
+- The latest workspace implementation reads real saved evaluation rows from the existing n8n Data Table. It provides read-only search, bounded pagination, and record details in the Compliance/Governance and history views.
+- Details include the stored question and answer, evaluation status, groundedness, context precision when available, unsupported-claim data, retrieved passages, and limitations.
+
+IMPORTANT ACCESS LIMIT
+These roles are front-end demonstration choices, not sign-in or server-side permission checks. Production has no real user identity or per-user authorization. When saved-record access is enabled, anyone who can reach the public app can query the returned school-demo records. Never describe the Compliance role as a security boundary.
+
+4. N8N WORKFLOW AND APP CONNECTION
+The final workflow uses its authenticated n8n Chat Trigger. It is not the old test webhook, form-submission URL, or offline manual selector. The existing flow retrieves the relevant material, prepares the broker-facing answer, evaluates it, saves an evaluation, and returns the same prepared answer. Each request uses a fresh session identifier; unrelated questions are not one continuing chat.
+
+The app API sends the question to n8n server-side. It validates that the response matches the expected integration contract and does not silently substitute fixture data after a live failure. Credentials belong in Replit Secrets/server configuration only, never in the browser, source files, presentation screenshots, or chat.
+
+Relevant configuration names (values intentionally omitted):
+- N8N_FINAL_CHAT_URL
+- N8N_FINAL_CHAT_USERNAME
+- N8N_FINAL_CHAT_PASSWORD
+- N8N_TRANSPORT
+- APP_DATA_MODE
+- N8N_API_KEY
+- N8N_AUDIT_DEMO_ENABLED
+
+The verified live transport uses the final Chat Trigger; production and preview configuration are environment-specific. Do not overwrite existing workflow credentials or replace the workflow to build the audit view.
+
+5. SAVED EVALUATIONS / AUDIT VIEW
+The audit view reads rows from the existing n8n Data Table used by the final workflow. The configured table ID is EGRUiV4y5mqDAfG5. Its API uses the existing n8n host/proxy path derived from the server-side final chat URL and a server-only N8N_API_KEY. It calls the n8n Data Table rows API using GET only. It does not execute research, call a model, write to the table, or add a second database.
+
+Fields present in saved rows include the stored question and answer, retrieved-passage JSON, evaluation timestamp, groundedness, context precision and passage counts where available, unsupported claims, status, warnings, and n8n row timestamps/ID. The original workflow reference is not guaranteed to be the app request ID.
+
+Data not stored in that evaluation table includes user identity, a verified app request ID, guardrail outcomes, response time, and the historical-price rows themselves. Retrieved passages are not necessarily citations. A price-only response may have no passage list; context precision is N/A in that case and must not be invented as zero. Missing metrics remain unavailable. “Review suggested” is a heuristic from recorded values, not human approval, a guardrail, or regulatory certification.
+
+The adapter is bounded: server-side pagination, search, short caching, rate limits, a timeout, and a response-size limit. It uses a fixed table ID and safe source URLs. The n8n credential remains server-side. The public endpoint is intentionally opt-in, not authenticated.
+
+The n8n Data Table API rejects unencoded reserved characters in query parameters. Use URLSearchParams for sort, filter, and cursor values rather than constructing them by hand.
+
+6. DATA, EVALUATION, AND DISCLOSURES
+Available source groups are financial news, SEC filings, and historical prices. The workflow selects retrieval tools based on the question. Filing/news passages may use semantic retrieval; prices use structured dated records. Source links, dates, and document metadata may be missing. The app must say when it cannot verify something rather than filling gaps.
+
+Evaluation terms used in the app/deck:
+- Answer relevance: judge rating from 1 to 5 where supplied.
+- Groundedness: judge rating from 0 to 5; unsupported claims may be recorded.
+- Context precision: relevant distinct SEC/news passages divided by all distinct SEC/news passages retrieved. Price-only runs have no vector context precision.
+- Retrieval recall is not reported because the project lacks a verified gold set of all relevant passages.
+
+A low groundedness score is a warning, not a reason to invent a block. Do not infer success from absent evaluation data. Historical-price outputs are not a live market quote. Generated content is not investment advice.
+
+7. VERIFIED TESTING / KNOWN EVIDENCE
+A real production research request was verified on 2026-11-28. One run returned structured evaluation and a saved row; a separate successful sourced example returned 14 retrieved records. This verifies those observed requests, not every source path, market coverage, or model judgment.
+
+The read-only Data Table adapter was tested against real saved rows from Preview using GET requests only. List, search, pagination, and a single-row detail read succeeded. No model call or workflow execution was used for these checks.
+
+The saved-record feature passed 19 focused server checks, API schema compatibility checks, existing chat-contract/Markdown tests, workspace typechecking, backend/frontend production builds, and browser checks for the Compliance dashboard, record details, search, and history. Narrow-screen layout had no horizontal overflow. The browser test made zero research POST requests and reported no console errors. Static-code and privacy scans returned no findings. Large existing static data assets still produce build chunk-size warnings.
+
+8. LAST KNOWN PRODUCTION STATE
+The user explicitly approved making the saved school-demo records publicly readable. N8N_AUDIT_DEMO_ENABLED=true was set in the production environment. The production N8N_API_KEY secret was confirmed to exist; its value was not read or displayed.
+
+At the time of the last verification, the updated UI and API code still needed Republish. No successful post-republish production smoke check for the new audit endpoints was confirmed. After Republish, verify with read-only GET requests and the public UI; do not trigger /api/ask for a read-only release check. Because there is no authentication, enabling the feature means visitors who can reach the app can see the saved rows.
+
+9. PRESENTATION: CURRENT DECK AND PROPOSED SECTION
+The supplied deck is a 43-page PDF exported from Canva. No editable PPTX was attached. The current deck moves from product/data/workflow setup (slides 1–19) into app experience and then evaluation results.
+
+The relevant mapping is:
+- PDF physical page 20 is a stray “Front-End Integration” slide with TBA placeholders and footer number 12.
+- Printed slide 20 is on PDF page 21. It is the Broker Experience page; the percentage-change calculation appears as raw LaTeX in the screenshot.
+- Printed slide 21 is on PDF page 22. It repeats the workflow in four steps and has an extra repeated summary sentence.
+- Printed slide 22 is on PDF page 23. It shows Replit settings/secrets, which do not belong in a business-facing deck.
+- Printed slide 23 is on PDF page 24. It is the quality-metrics table.
+
+Recommended sequence:
+20. Broker Experience. Keep the AAPL dated-price example only after matching it to the saved record: April 17, 2026 at $270.23 and April 20 at $273.05. Show +$2.82 and about +1.04%; render as plain text, not LaTeX. Use a current, legible Research Brief screenshot and state that these are historical closes, not a live quote.
+21. Research Lead Experience. Show the actual Lead dashboard. Say the role can use the same research workspace and revisit its own browser history/saved briefs; the Team Activity panel has no shared service in this demo.
+22. Compliance / Administrator Experience. Show the saved-evaluation list with one record open. Describe it as read-only record review. State that scores suggest review rather than approval and demo roles do not enforce access.
+23. One Question, One Saved Evaluation. Replace the old repeated workflow and secrets slides with one diagram: user submits in the browser; the app server forwards to the n8n Chat Trigger; n8n retrieves news/SEC/price records as needed, prepares and evaluates the answer, writes the saved row, and returns the prepared answer. Show a separate read-only path from the existing table to Compliance. Do not show Replit settings, credential names, or masked secrets.
+24. How We Evaluated Quality. Keep and clarify the metric table: relevance 1–5; groundedness 0–5 with unsupported claims recorded; context precision over distinct SEC/news passages; price-only N/A; recall unreported without a gold set.
+
+Following slides move forward by one printed number after the two new role pages and one consolidated replacement. The stray TBA page should be removed. Keep the deck’s charcoal/off-white look, but make screenshots and body text readable at presentation distance. Use current app captures rather than old screenshots. Do not imply that the Lead has connected shared data or the Compliance role is a permission system.
+
+A proposed next-step project task exists to build this as a separate editable five-slide insert. It is not accepted or started. The source PDF should remain untouched unless an editable PPTX is supplied.
+
+10. WORKING PRINCIPLES FOR FUTURE CHANGES
+- Preserve the existing n8n research logic and keep connection changes narrow.
+- Prefer a working production demonstration over a complex organizational launch process.
+- Keep real credentials out of browser code, screenshots, logs, and shared documents.
+- Never present historical snapshots as real-time data, automated scores as compliance approval, or demo roles as authentication.
+- Recheck current deployment, environment configuration, n8n access, and source data before relying on time-sensitive details in this document.
